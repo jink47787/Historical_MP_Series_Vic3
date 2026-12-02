@@ -1,0 +1,462 @@
+﻿REPLACE:je_caucasian_war = { #HMPS: Russia's war events fire 75% less often (see on_yearly_pulse)
+    icon = "gfx/interface/icons/event_icons/event_raiding.dds"
+
+    group = je_group_global_international_situations
+    dlc = { dlc010 dlc019 }
+
+    activation_description = {
+        always = yes
+    }
+
+    should_be_involved = {
+        OR = {
+            c:RUS ?= this
+            capital ?= {
+                is_in_geographic_region = geographic_region_caucasus_old
+            }
+        }
+    }
+
+    should_show_when_not_involved = {
+        OR = {
+            has_strategic_region_interest_tier = {
+                strategic_region = sr:region_russia
+                value >= 3
+            }
+            capital ?= {
+                is_in_geographic_region = geographic_region_caucasus_old
+            }
+        }
+    }
+
+    immediate = {
+        set_global_variable = caucasian_war_happened
+        c:CIR ?= {
+            save_scope_as = circassia_scope
+            add_modifier = caucasus_war_defender_circassia
+        }
+        c:CHC ?= {
+            save_scope_as = imamate_scope
+            add_modifier = caucasus_war_defender_imamate
+        }
+        c:RUS ?= {
+            save_scope_as = russia_scope
+            every_scope_state = {
+                limit = {
+                    OR = {
+                        state_region = s:STATE_KUBAN
+                        state_region = s:STATE_NORTH_CAUCASUS
+                        state_region = s:STATE_DAGESTAN
+                    }
+                }
+                add_modifier = caucasus_war_attacker
+            }
+            random_scope_state = {
+                limit = {
+                    state_region = s:STATE_GREATER_CAUCASUS
+                }
+                save_scope_as = tiflis_scope
+            }
+        }
+        scope:journal_entry ?= {
+            set_variable = {
+                name = caucasus_doom_var
+                value = 0
+            }
+        }
+    }
+
+    scripted_button = russia_escalate_caucasian_war
+    scripted_button = imamate_dispatch_muhammad_amin
+
+    status_desc = {
+        first_valid = {
+            triggered_desc = {
+                desc = caucasian_war_danger_loc
+                trigger = {
+                    c:RUS ?= {
+                        NOT = {
+                            any_state_in_caucasus_old = {
+                                state_region = s:STATE_GREATER_CAUCASUS
+                                is_in_same_market_area = c:RUS.capital
+                            }
+                        }
+                    }
+                }
+            }
+            triggered_desc = {
+                desc = caucasian_war_milyutin_loc
+                trigger = {
+                    c:RUS ?= {
+                        has_variable = milyutin_memorandum_accepted
+                    }
+                }
+            }
+            triggered_desc = {
+                desc = caucasian_war_escalated_loc
+                trigger = {
+                    OR = {
+                        c:RUS ?= {
+                            has_variable = escalated_caucasian_war
+                        }
+                        NAND = {
+                            c:CHC ?= {
+                                has_truce_with = c:RUS
+                            }
+                            c:CIR ?= {
+                                has_truce_with = c:RUS
+                            }
+                        }
+                    }
+                }
+            }
+            triggered_desc = {
+                desc = caucasian_war_non_escalated_loc
+                trigger = {
+                    c:CHC ?= {
+                        has_truce_with = c:RUS
+                    }
+                    c:CIR ?= {
+                        has_truce_with = c:RUS
+                    }
+                }
+            }
+        }
+    }
+
+    outcome = {
+        header = je_caucasian_war_russian_victory
+        effect_header = je_caucasian_war_on_russian_victory
+        color = "gold_positive"
+        conclusion_desc = je_caucasian_war_russian_victory_conclusion_desc
+        trigger = {
+            c:RUS ?= {
+                is_at_war = no
+            }
+            custom_tooltip = {
+                text = caucasus_secured_tt
+                NOT = {
+                    any_country_in_caucasus_old = {
+                        NOR = {
+                            this = scope:russia_scope
+                            is_subject_of = scope:russia_scope
+                        }
+                    }
+                }
+            }
+            s:STATE_KUBAN = {
+                trigger_if = {
+                    limit = {
+                        NOT = { scope:russia_scope ?= { has_state_in_state_region = STATE_KUBAN } }
+                    }
+                    scope:russia_scope ?= { has_state_in_state_region = STATE_KUBAN }
+                }
+                region_state:RUS ?= {
+                    turmoil <= 0.25
+                    is_split_state = no
+                }
+            }
+            s:STATE_DAGESTAN = {
+                trigger_if = {
+                    limit = {
+                        NOT = { scope:russia_scope ?= { has_state_in_state_region = STATE_DAGESTAN } }
+                    }
+                    scope:russia_scope ?= { has_state_in_state_region = STATE_DAGESTAN }
+                }
+                region_state:RUS ?= {
+                    turmoil <= 0.25
+                    is_split_state = no
+                }
+            }
+            s:STATE_NORTH_CAUCASUS = {
+                trigger_if = {
+                    limit = {
+                        NOT = { scope:russia_scope ?= { has_state_in_state_region = STATE_NORTH_CAUCASUS } }
+                    }
+                    scope:russia_scope ?= { has_state_in_state_region = STATE_NORTH_CAUCASUS }
+                }
+                region_state:RUS ?= {
+                    turmoil <= 0.25
+                    is_split_state = no
+                }
+            }
+        }
+        effect = {
+            set_global_variable = caucasus_consolidated_var
+            scope:russia_scope ?= {
+                if = {
+                    limit = {
+                        has_journal_entry = je_tsarpoints_master
+                    }
+                    je_tsarpoints_add_med = yes
+                }
+                if = {
+                    limit = {
+                        is_involved_in_journal_entry = je_great_game_control
+                    }
+                    great_game_russia_progress_15 = yes
+                }
+                if = {
+                    limit = {
+                        NOT = {
+                            has_variable = imamate_defeated
+                        }
+                    }
+                    trigger_event = { id = caucasuswar_end.3 }
+                }
+                if = {
+                    limit = {
+                        NOT = {
+                            has_variable = circassia_defeated
+                        }
+                    }
+                    trigger_event = { id = caucasuswar_end.1 }
+                }
+            }
+            je_caucasian_war_cleanup = yes
+        }
+        event_outcome_desc = {
+            first_valid = {
+                triggered_desc = {
+                    trigger = {
+                        scope:russia_scope ?= {
+                            NOR = {
+                                has_variable = circassia_defeated
+                                has_variable = imamate_defeated
+                            }
+                        }
+                    }
+                    desc = event_effects_caucasuswar_endings_tt
+                }
+                triggered_desc = {
+                    trigger = {
+                        scope:russia_scope ?= {
+                            NOT = {
+                                has_variable = imamate_defeated
+                            }
+                        }
+                    }
+                    desc = event_effects_caucasuswar_end.3_tt
+                }
+                triggered_desc = {
+                    trigger = {
+                        scope:russia_scope ?= {
+                            NOT = {
+                                has_variable = circassia_defeated
+                            }
+                        }
+                    }
+                    desc = event_effects_caucasuswar_end.1_tt
+                }
+            }
+        }
+    }
+
+    outcome = {
+        header = je_caucasian_war_caucasian_victory
+        effect_header = je_caucasian_war_on_caucasian_victory
+        color = "blue_negative"
+        conclusion_desc = je_caucasian_war_caucasian_victory_conclusion_desc
+        trigger = {
+            OR = {
+                scope:russia_scope ?= {
+                    trigger_if = {
+                        limit = {
+                            any_state_in_caucasus_old = {
+                                state_region = s:STATE_GREATER_CAUCASUS
+                                is_in_same_market_area = scope:russia_scope.capital
+                            }
+                        }
+                        custom_tooltip = {
+                            scope:journal_entry.var:caucasus_doom_var >= 6
+                            text = tiflis_cut_off_from_russia_tt
+                            NOT = {
+                                any_state_in_caucasus_old = {
+                                    state_region = s:STATE_GREATER_CAUCASUS
+                                    is_in_same_market_area = scope:russia_scope.capital
+                                }
+                            }
+                        }
+                    }
+                    trigger_else = {
+                        custom_tooltip = {
+                            scope:journal_entry.var:caucasus_doom_var >= 6
+                            text = tiflis_cut_off_from_russia_active_tt
+                            NOT = {
+                                any_state_in_caucasus_old = {
+                                    state_region = s:STATE_GREATER_CAUCASUS
+                                    is_in_same_market_area = scope:russia_scope.capital
+                                }
+                            }
+                        }
+                    }
+                }
+                NOT = {
+                    exists = scope:russia_scope
+                }
+            }
+        }
+        effect = {
+            set_global_variable = caucasus_failure_var
+            scope:russia_scope ?= {
+                trigger_event = { id = caucasuswar_end.4 days = 0 }
+                if = {
+                    limit = {
+                        is_involved_in_journal_entry = je_great_game_control
+                    }
+                    great_game_britain_progress_15 = yes
+                }
+                show_as_tooltip = {
+                    if = {
+                        limit = {
+                            has_journal_entry = je_tsarpoints_master
+                        }
+                        je_tsarpoints_subtract_med = yes
+                    }
+                }
+            }
+            scope:circassia_scope ?= {
+                trigger_event = { id = caucasuswar_end.2 }
+            }
+            scope:imamate_scope ?= {
+                trigger_event = { id = caucasuswar_end.5 }
+            }
+            hidden_effect = {
+                every_state_in_caucasus_old = {
+                    remove_modifier = caucasus_war_attacker
+                }
+            }
+        }
+        event_outcome_desc = {
+            first_valid = {
+                triggered_desc = {
+                    desc = event_effects_caucasuswar_end.4_tt
+                }
+            }
+        }
+    }
+
+    on_weekly_pulse = {
+        effect = {
+            scope:russia_scope ?= {
+                trigger_event = { id = caucasuswar_end.1 }
+                trigger_event = { id = caucasuswar_end.3 }
+            }
+        }
+    }
+
+    outcome = {
+        flags = { hidden invalid_outcome }
+        conclusion_desc = je_standard_failure_conclusion_desc
+        trigger = {
+            OR = {
+                NOT = { exists = c:RUS }
+                c:CIR ?= {
+                    is_subject = yes
+                    NOT = { is_at_war_with_overlord = yes }
+                    NOT = {
+                        is_subject_of = c:RUS
+                    }
+                }
+                c:CHC ?= {
+                    is_subject = yes
+                    NOT = { is_at_war_with_overlord = yes }
+                    NOT = {
+                        is_subject_of = c:RUS
+                    }
+                }
+            }
+        }
+        effect = {
+            set_global_variable = caucasus_failure_var
+            c:RUS ?= {
+                if = {
+                    limit = {
+                        is_involved_in_journal_entry = je_great_game_control
+                    }
+                    great_game_britain_progress_15 = yes
+                }
+            }
+            scope:circassia_scope ?= {
+                remove_modifier = caucasus_war_defender_circassia
+            }
+            scope:imamate_scope ?= {
+                remove_modifier = caucasus_war_defender_imamate
+            }
+            je_caucasian_war_cleanup = yes
+        }
+    }
+
+    on_monthly_pulse = {
+        effect = {
+            if = {
+                limit = {
+                    scope:russia_scope ?= {
+                        NOT = {
+                            any_state_in_caucasus_old = {
+                                state_region = s:STATE_GREATER_CAUCASUS
+                                is_in_same_market_area = scope:russia_scope.capital
+                            }
+                        }
+                    }
+                }
+                scope:journal_entry ?= {
+                    change_variable = {
+                        name = caucasus_doom_var
+                        add = 1
+                    }
+                }
+            }
+            else = {
+                scope:journal_entry ?= {
+                    set_variable = { name = caucasus_doom_var value = 0 }
+                }
+            }
+            scope:circassia_scope ?= {
+                random_list = {
+                    100 = {
+                    }
+                    30 = {
+                        trigger_event = { id = caucasuswar.7 }
+                    }
+                    10 = {
+                        trigger_event = { id = caucasuswar.10 }
+                    }
+                }
+            }
+        }
+    }
+
+    on_yearly_pulse = {
+        effect = {
+            scope:russia_scope ?= {
+                random_list = {
+                    630 = { #HMPS: was 90
+                    }
+                    10 = {
+                        trigger_event = { id = caucasuswar.1 }
+                    }
+                    10 = {
+                        trigger_event = { id = caucasuswar.2 }
+                    }
+                    10 = {
+                        trigger_event = { id = caucasuswar.3 }
+                    }
+                    10 = {
+                        trigger_event = { id = caucasuswar.4 }
+                    }
+                    50 = {
+                        trigger_event = { id = caucasuswar.6 }
+                    }
+                }
+            }
+        }
+    }
+
+    weight = 100
+
+    should_be_pinned_by_default_involved = yes
+    should_be_pinned_by_default_uninvolved_or_context = no
+
+    can_revolution_inherit = yes
+}
