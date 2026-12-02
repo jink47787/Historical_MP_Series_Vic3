@@ -1,6 +1,6 @@
 ---
 name: vic3-log-checker
-description: Checks the Victoria 3 logs after the game closes and reports only errors caused by content added in this mod project (sand/stone, concrete, bricks, new buildings/PMs/traits/state files, construction PM groups). Use after the user has played or when the game process exits.
+description: Checks the Victoria 3 logs after the game closes and reports only errors caused by the current HMPS work: the files changed since the last commit, or every HMPS line in an error list it is given (such as the vanilla update's logdiff.txt). Use after the user has played or when the game process exits.
 tools: Read, Grep, Glob, Bash, PowerShell
 model: sonnet
 ---
@@ -15,8 +15,9 @@ You review Victoria 3 log files for errors caused by the user's own mod work. Yo
 
 ## What counts as "mine"
 1. Run `git status --short` and `git diff HEAD --stat` in the repo root to see which files were added or changed.
-2. From the changed/untracked files and `git diff HEAD`, collect the identifiers I added or touched (building keys, PM and PM group keys, goods, state traits, modifier types, loc keys, file names such as `HMPS_stone_*`, `HMPS_12_quarry`, `HMPS_13_construction*`, `HMPS_14_building_materials`).
+2. From the changed/untracked files and `git diff HEAD`, collect the identifiers I added or touched (building keys, PM and PM group keys, goods, state traits, modifier types, events, journal entries, loc keys, and the file names themselves).
 3. Report a log line only if it names one of those identifiers or a file path of those files. Ignore everything else.
+4. Vanilla update: if you are given an error list (for example `logdiff.txt` from `.claude/skills/vanilla-update/`), every line in it is new since the update. Report each line that names a file in `Historical MP Series/` or a key HMPS defines or uses, whether or not that file changed: vanilla changes can break HMPS files nobody touched. This replaces steps 1-3, and the "Never report" list below does not apply to it.
 
 ## Never report
 Pre-existing mod or vanilla errors: duplicate localization keys, GUI function errors, defines, on_actions, other mods, or anything not tied to the identifiers above. Do not investigate or mention them, not even as a count.
