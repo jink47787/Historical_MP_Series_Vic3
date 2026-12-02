@@ -1,3 +1,5 @@
+#Supplies
+
 INJECT:mobilization_option_basic_supplies = {
 	upkeep_modifier_unscaled = {
 		goods_input_aeroplanes_mult = 0.5
@@ -15,6 +17,9 @@ INJECT:mobilization_option_luxurious_supplies = {
 		goods_input_aeroplanes_mult = 0.25
 	}
 }
+
+
+#Supplements
 
 INJECT:mobilization_option_chocolate = {
 	unit_modifier = {
@@ -40,6 +45,169 @@ INJECT:mobilization_option_opium = {
 	}
 }
 
+#Transport
+
+REPLACE:mobilization_option_forced_march = {
+	texture = "gfx/interface/icons/mobilization_options/forced_march.dds"
+
+	possible = {
+		scope:military_formation = {
+			NOT = {
+				has_mobilization_option = mobilization_option:mobilization_option_truck_transport
+			}
+		}
+	}
+
+	on_activate_while_mobilized = {
+		custom_tooltip = {
+			text = mobilization_option_it_hurts_morale_when_you_force_people_to_march_faster_while_in_combat_tt
+			every_combat_unit = {
+				add_morale = {
+					value = morale
+					multiply = -0.5
+				}
+			}
+		}
+	}
+
+	upkeep_modifier = {
+		# empty on purpose - this has no cost and is just a toggle with its own tradeoffs
+	}
+	unit_modifier = {
+		character_battle_condition_broken_supply_line_mult = .75
+		military_formation_army_movement_speed_mult = 0.1
+		military_formation_mobilization_speed_mult = 0.25
+		unit_occupation_mult = 0.1
+	}
+	ai_weight = {
+		value = 0
+
+		if = {
+			limit = {
+				scope:military_formation = {
+					commander ?= {
+						OR = {
+							has_trait = cruel
+							has_trait = reckless
+							has_trait = arrogant
+						}
+					}
+				}
+			}
+			add = 1
+		}
+	}
+
+	group = transport
+}
+
+REPLACE:mobilization_option_truck_transport = {
+	texture = "gfx/interface/icons/mobilization_options/truck_transport.dds"
+
+	possible = {
+		scope:military_formation = {
+			NOT = {
+				has_mobilization_option = mobilization_option:mobilization_option_forced_march
+			}
+		}
+		market ?= {
+			mg:automobiles ?= {
+				has_potential_supply = yes
+			}
+		}
+	}
+
+	on_activate_while_mobilized = {
+		custom_tooltip = {
+			text = mobilization_option_it_hurts_organization_when_you_adjust_equipment_tt
+			add_organization = {
+				value = organization
+				multiply = -0.5
+			}
+		}
+	}
+
+	on_deactivate = {
+		custom_tooltip = {
+			text = mobilization_option_it_hurts_organization_when_you_adjust_equipment_tt
+			add_organization = {
+				value = organization
+				multiply = -0.5
+			}
+		}
+	}
+
+	unlocking_technologies = {
+		combustion_engine
+	}
+	upkeep_modifier = {
+		goods_input_automobiles_add = 0.5
+	}
+	unit_modifier = {
+		military_formation_army_movement_speed_mult = 0.25
+		military_formation_mobilization_speed_mult = 0.5
+		unit_occupation_mult = 0.34
+		character_battle_condition_surprise_maneuver_mult = 0.5
+	}
+	ai_weight = {
+		value = 1
+	}
+
+    group = transport
+}
+
+REPLACE:mobilization_option_rail_transport = {
+	texture = "gfx/interface/icons/mobilization_options/rail_transport.dds"
+
+	possible = {
+		market ?= {
+			mg:engines ?= {
+				has_potential_supply = yes
+			}
+		}
+	}
+
+	on_activate_while_mobilized = {
+		custom_tooltip = {
+			text = mobilization_option_it_hurts_organization_when_you_adjust_equipment_tt
+			add_organization = {
+				value = organization
+				multiply = -0.5
+			}
+		}
+	}
+
+	on_deactivate = {
+		custom_tooltip = {
+			text = mobilization_option_it_hurts_organization_when_you_adjust_equipment_tt
+			add_organization = {
+				value = organization
+				multiply = -0.5
+			}
+		}
+	}
+
+	unlocking_technologies = {
+		railways
+	}
+	upkeep_modifier = {
+		goods_input_engines_add = 0.5
+	}
+	unit_modifier = {
+		military_formation_army_movement_speed_mult = 0.5
+		military_formation_mobilization_speed_mult = 0.1
+		character_battle_condition_broken_supply_line_mult = -0.75
+	}
+	ai_weight = {
+		value = 1
+	}
+
+    group = transport
+}
+
+
+#Special Weapons
+
 INJECT:mobilization_option_chemical_weapons = {
 	unit_modifier = {
 		unit_offense_add = -15
@@ -52,6 +220,9 @@ INJECT:mobilization_option_flamethrowers = {
 		unit_morale_loss_mult = 0.05
 	}
 }
+
+
+#Reconnaissance
 
 REPLACE:mobilization_option_motorized_recon = { #HMPS: Becomes Cavalry Recon
 	texture = "gfx/interface/icons/mobilization_options/motorized_reconaissance.dds"
