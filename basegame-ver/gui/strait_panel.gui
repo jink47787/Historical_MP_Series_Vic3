@@ -227,6 +227,248 @@ types strait_panel_types
 		}
     }
 
+	type market_panel_straits_content = flowcontainer {
+		direction = vertical
+		spacing = 10
+		using = default_list_position
+
+		flowcontainer = {
+			visible = "[Not( IsDataModelEmpty( Market.GetStraits ) )]"
+			direction = vertical
+			parentanchor = hcenter
+			spacing = 5
+
+			default_header = {
+				blockoverride "text" {
+					text = "MARKET_PANEL_STRAITS_HEADER"
+				}
+
+				blockoverride "size" {
+					size = { @panel_width_plus_14 38 }
+				}
+			}
+
+			flowcontainer = {
+				direction = vertical
+				parentanchor = hcenter
+				spacing = 5
+				datamodel = "[Market.GetStraits]"
+
+				item = {
+					market_panel_strait_entry = {}
+				}
+			}
+		}
+
+		empty_state = {
+			blockoverride "visible" {
+				visible = "[IsDataModelEmpty( Market.GetStraits )]"
+			}
+
+			blockoverride "text" {
+				text = "MARKET_PANEL_NO_STRAITS"
+			}
+		}
+	}
+
+	type market_panel_strait_entry = flowcontainer {
+		direction = vertical
+		minimumsize = { @panel_width_plus_14 -1 }
+		parentanchor = hcenter
+		spacing = 2
+		margin_top = 7
+		margin_bottom = 7
+		using = entry_bg_fancy
+
+		flowcontainer = {
+			parentanchor = hcenter
+			spacing = 5
+
+			section_header_button = {
+				using = tooltip_ne
+
+				blockoverride "layout" {
+					size = { 470 38 }
+					parentanchor = vcenter
+				}
+
+				tooltipwidget = {
+					FancyTooltip_Strait = {}
+				}
+
+				blockoverride "left_text" {
+					raw_text = "[Strait.GetNameNoFormatting]"
+				}
+
+				blockoverride "onclick" {
+					onclick = "[GetVariableSystem.Toggle( Concatenate( 'market_panel_strait_', Strait.GetIDString ) )]"
+				}
+
+				blockoverride "onclick_showmore" {
+					visible = "[Not( GetVariableSystem.Exists( Concatenate( 'market_panel_strait_', Strait.GetIDString ) ) )]"
+				}
+
+				blockoverride "onclick_showless" {
+					visible = "[GetVariableSystem.Exists( Concatenate( 'market_panel_strait_', Strait.GetIDString ) )]"
+				}
+
+				flowcontainer = {
+					parentanchor = right|vcenter
+					position = { -10 0 }
+
+					icon = {
+						visible = "[Strait.HasOpenAccess( GetPlayer.Self )]"
+						size = { 30 30 }
+						alwaystransparent = yes
+						texture = "[Strait.GetAccessOpenIcon]"
+					}
+
+					icon = {
+						visible = "[Strait.HasNoMilitaryAccess( GetPlayer.Self )]"
+						size = { 30 30 }
+						alwaystransparent = yes
+						texture = "[Strait.GetAccessNoMilitaryIcon]"
+					}
+
+					icon = {
+						visible = "[Strait.HasNoAccess( GetPlayer.Self )]"
+						size = { 30 30 }
+						alwaystransparent = yes
+						texture = "[Strait.GetAccessClosedIcon]"
+					}
+
+					textbox = {
+						parentanchor = vcenter
+						margin_left = 5
+						autoresize = yes
+						align = nobaseline
+						alwaystransparent = yes
+						raw_text = "#b [Strait.GetAccessStatusFor( GetPlayer.Self )]#!"
+					}
+				}
+			}
+
+			button_icon_zoom = {
+				size = { 28 28 }
+				parentanchor = vcenter
+				enabled = "[Not( Strait.IsZoomingToMapMarkerPosition )]"
+				onclick = "[Strait.ZoomToMapMarkerPosition]"
+				using = tooltip_ne
+				tooltip = "ZOOM_TO_STRAIT"
+			}
+
+			button_icon_goto = {
+				size = { 28 28 }
+				parentanchor = vcenter
+				onclick = "[InformationPanelBar.OpenStraitPanel( Strait.AccessSelf )]"
+				onmousehierarchyenter = "[AccessHighlightManager.HighlightStrait( Strait.Self )]"
+				onmousehierarchyleave = "[AccessHighlightManager.RemoveHighlight]"
+				using = tooltip_ne
+				tooltip = "GO_TO_BUTTON_STRAIT"
+			}
+		}
+
+		flowcontainer = {
+			visible = "[GetVariableSystem.Exists( Concatenate( 'market_panel_strait_', Strait.GetIDString ) )]"
+			direction = vertical
+			parentanchor = hcenter
+
+			### Both sides of the strait
+			flowcontainer = {
+				parentanchor = hcenter
+				spacing = 5
+
+				market_panel_strait_side = {
+					datacontext = "[Strait.GetFirstState]"
+					datacontext = "[Strait.GetFirstController]"
+				}
+
+				vertical_divider_strongest_full = {}
+
+				market_panel_strait_side = {
+					datacontext = "[Strait.GetSecondState]"
+					datacontext = "[Strait.GetSecondController]"
+				}
+			}
+		}
+	}
+
+	type market_panel_strait_side = flowcontainer {
+		direction = vertical
+
+		flowcontainer = {
+			minimumsize = { 270 44 }
+			spacing = 5
+			margin = { 5 5 }
+
+			button = {
+				size = { 185 34 }
+				parentanchor = vcenter
+				onclick = "[InformationPanelBar.OpenStatePanel( State.AccessSelf )]"
+				using = default_button
+				using = tooltip_above
+				tooltip = "GO_TO_BUTTON_STATE"
+
+				textbox = {
+					parentanchor = vcenter
+					max_width = 170
+					margin_left = 8
+					autoresize = yes
+					align = nobaseline
+					using = elide_fontsize_min
+					raw_text = "[State.GetController.GetFlagTextIcon][Nbsp][State.GetName]"
+				}
+			}
+
+			### Naval fortification
+			button = {
+				visible = "[State.GetBuilding('building_naval_fortification').IsValid]"
+				size = { 70 34 }
+				parentanchor = vcenter
+				datacontext = "[State.GetBuilding('building_naval_fortification')]"
+				onclick = "[InformationPanelBar.OpenBuildingDetailsPanel( Building.AccessSelf )]"
+				onrightclick = "[RightClickMenuManager.ShowForBuilding( Building.AccessSelf )]"
+				using = default_button
+				using = tooltip_above
+				tooltip = "STRAIT_NAVAL_FORTIFICATION_TOOLTIP"
+
+				flowcontainer = {
+					parentanchor = center
+					spacing = 3
+
+					icon = {
+						size = { 28 28 }
+						parentanchor = vcenter
+						texture = "[Building.GetIcon]"
+					}
+
+					textbox = {
+						parentanchor = vcenter
+						autoresize = yes
+						align = nobaseline
+						raw_text = "#v [Building.GetExpansionLevel]#!"
+					}
+				}
+			}
+
+			widget = {
+				visible = "[Not( State.GetBuilding('building_naval_fortification').IsValid )]"
+				size = { 70 34 }
+				parentanchor = vcenter
+				tooltip = "NO_NAVAL_FORTIFICATION_TOOLTIP"
+
+				icon = {
+					size = { 28 28 }
+					parentanchor = center
+					alpha = 0.3
+					texture = "[GetBuildingType('building_naval_fortification').GetIcon]"
+				}
+			}
+		}
+
+		strait_state_info = {}
+	}
+
     ### State and Naval Fortification
     type strait_state_and_fortification = flowcontainer {
     	direction = vertical
