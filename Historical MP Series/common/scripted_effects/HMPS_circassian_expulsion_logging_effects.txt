@@ -1,0 +1,141 @@
+﻿# HMPS: debug logging for Circassian expulsions, one line per deportation in the game's debug.log
+# All in state scope (scope:circassian_expulsion_state) and hidden, so they add nothing to tooltips.
+# Order per deportation: before_kill, (deaths), after_kill, then hmps_circassian_deportation_moves_effect calls before_moves and deportation.
+# Each destination state's gain is counted from its own Circassian total before and after the moves, so a lost pop shows as a shortfall.
+
+# Before the deaths
+hmps_circassian_log_before_kill_effect = {
+	hidden_effect = {
+		set_variable = {
+			name = hmps_circassian_count_before_kill
+			value = hmps_circassian_pop_in_state_value
+		}
+	}
+}
+
+# After the deaths, before the moves
+hmps_circassian_log_after_kill_effect = {
+	hidden_effect = {
+		set_variable = {
+			name = hmps_circassian_count_after_kill
+			value = hmps_circassian_pop_in_state_value
+		}
+	}
+}
+
+# Called by hmps_circassian_deportation_moves_effect once the destinations are known
+hmps_circassian_log_before_moves_effect = {
+	hidden_effect = {
+		set_variable = {
+			name = hmps_circassian_log_dest
+			value = scope:expulsion_destination_state
+		}
+		scope:expulsion_destination_state = {
+			set_variable = {
+				name = hmps_circassian_count_before_move
+				value = hmps_circassian_pop_in_state_value
+			}
+		}
+		if = {
+			limit = { exists = scope:hmps_circassian_balkan_state }
+			set_variable = {
+				name = hmps_circassian_log_balkan_1
+				value = scope:hmps_circassian_balkan_state
+			}
+			scope:hmps_circassian_balkan_state = {
+				set_variable = {
+					name = hmps_circassian_count_before_move
+					value = hmps_circassian_pop_in_state_value
+				}
+			}
+		}
+		if = {
+			limit = { exists = scope:hmps_circassian_balkan_state_2 }
+			set_variable = {
+				name = hmps_circassian_log_balkan_2
+				value = scope:hmps_circassian_balkan_state_2
+			}
+			scope:hmps_circassian_balkan_state_2 = {
+				set_variable = {
+					name = hmps_circassian_count_before_move
+					value = hmps_circassian_pop_in_state_value
+				}
+			}
+		}
+	}
+}
+
+# Called by hmps_circassian_deportation_moves_effect after the moves; writes the line and clears every variable
+hmps_circassian_log_deportation_effect = {
+	hidden_effect = {
+		scope:expulsion_destination_state = {
+			set_variable = {
+				name = hmps_circassian_arrived
+				value = hmps_circassian_move_gain_value
+			}
+		}
+		set_variable = {
+			name = hmps_circassian_log_dest_gain
+			value = scope:expulsion_destination_state.var:hmps_circassian_arrived
+		}
+		if = {
+			limit = { exists = scope:hmps_circassian_balkan_state }
+			scope:hmps_circassian_balkan_state = {
+				set_variable = {
+					name = hmps_circassian_arrived
+					value = hmps_circassian_move_gain_value
+				}
+			}
+			set_variable = {
+				name = hmps_circassian_log_balkan_1_gain
+				value = scope:hmps_circassian_balkan_state.var:hmps_circassian_arrived
+			}
+		}
+		if = {
+			limit = { exists = scope:hmps_circassian_balkan_state_2 }
+			scope:hmps_circassian_balkan_state_2 = {
+				set_variable = {
+					name = hmps_circassian_arrived
+					value = hmps_circassian_move_gain_value
+				}
+			}
+			set_variable = {
+				name = hmps_circassian_log_balkan_2_gain
+				value = scope:hmps_circassian_balkan_state_2.var:hmps_circassian_arrived
+			}
+		}
+
+		if = {
+			limit = { exists = scope:hmps_circassian_balkan_state_2 }
+			debug_log = "[TimeKeeper.GetCurrentDate.GetString]: HMPS Circassian deportation from [THIS.GetState.GetNameNoFormatting]: [THIS.Var('hmps_circassian_count_before_kill').GetValue|0] -> [THIS.ScriptValue('hmps_circassian_pop_in_state_value')|0]. DIED [THIS.ScriptValue('hmps_circassian_expulsion_deaths_value')|0] ([THIS.ScriptValue('hmps_circassian_expulsion_deaths_percent_value')|1]%), MOVED [THIS.ScriptValue('hmps_circassian_expulsion_moved_value')|0]. ARRIVED [THIS.Var('hmps_circassian_log_dest').GetState.GetNameNoFormatting] +[THIS.Var('hmps_circassian_log_dest_gain').GetValue|0], [THIS.Var('hmps_circassian_log_balkan_1').GetState.GetNameNoFormatting] +[THIS.Var('hmps_circassian_log_balkan_1_gain').GetValue|0], [THIS.Var('hmps_circassian_log_balkan_2').GetState.GetNameNoFormatting] +[THIS.Var('hmps_circassian_log_balkan_2_gain').GetValue|0]"
+		}
+		else_if = {
+			limit = { exists = scope:hmps_circassian_balkan_state }
+			debug_log = "[TimeKeeper.GetCurrentDate.GetString]: HMPS Circassian deportation from [THIS.GetState.GetNameNoFormatting]: [THIS.Var('hmps_circassian_count_before_kill').GetValue|0] -> [THIS.ScriptValue('hmps_circassian_pop_in_state_value')|0]. DIED [THIS.ScriptValue('hmps_circassian_expulsion_deaths_value')|0] ([THIS.ScriptValue('hmps_circassian_expulsion_deaths_percent_value')|1]%), MOVED [THIS.ScriptValue('hmps_circassian_expulsion_moved_value')|0]. ARRIVED [THIS.Var('hmps_circassian_log_dest').GetState.GetNameNoFormatting] +[THIS.Var('hmps_circassian_log_dest_gain').GetValue|0], [THIS.Var('hmps_circassian_log_balkan_1').GetState.GetNameNoFormatting] +[THIS.Var('hmps_circassian_log_balkan_1_gain').GetValue|0]"
+		}
+		else = {
+			debug_log = "[TimeKeeper.GetCurrentDate.GetString]: HMPS Circassian deportation from [THIS.GetState.GetNameNoFormatting]: [THIS.Var('hmps_circassian_count_before_kill').GetValue|0] -> [THIS.ScriptValue('hmps_circassian_pop_in_state_value')|0]. DIED [THIS.ScriptValue('hmps_circassian_expulsion_deaths_value')|0] ([THIS.ScriptValue('hmps_circassian_expulsion_deaths_percent_value')|1]%), MOVED [THIS.ScriptValue('hmps_circassian_expulsion_moved_value')|0]. ARRIVED [THIS.Var('hmps_circassian_log_dest').GetState.GetNameNoFormatting] +[THIS.Var('hmps_circassian_log_dest_gain').GetValue|0]"
+		}
+
+		remove_variable = hmps_circassian_count_before_kill
+		remove_variable = hmps_circassian_count_after_kill
+		remove_variable = hmps_circassian_log_dest
+		remove_variable = hmps_circassian_log_dest_gain
+		remove_variable = hmps_circassian_log_balkan_1
+		remove_variable = hmps_circassian_log_balkan_1_gain
+		remove_variable = hmps_circassian_log_balkan_2
+		remove_variable = hmps_circassian_log_balkan_2_gain
+		scope:expulsion_destination_state = {
+			remove_variable = hmps_circassian_count_before_move
+			remove_variable = hmps_circassian_arrived
+		}
+		scope:hmps_circassian_balkan_state ?= {
+			remove_variable = hmps_circassian_count_before_move
+			remove_variable = hmps_circassian_arrived
+		}
+		scope:hmps_circassian_balkan_state_2 ?= {
+			remove_variable = hmps_circassian_count_before_move
+			remove_variable = hmps_circassian_arrived
+		}
+	}
+}

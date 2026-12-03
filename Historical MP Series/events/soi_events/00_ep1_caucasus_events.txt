@@ -538,7 +538,7 @@ caucasuswar.5 = {
 		}
 
 		ai_chance = {
-			base = 4
+			base = 1 #HMPS: AI always accepts the memorandum, was 4
 		}
 	}
 
@@ -563,7 +563,7 @@ caucasuswar.5 = {
 		}
 
 		ai_chance = {
-			base = 1
+			base = 0 #HMPS: AI never refuses the memorandum, was 1
 		}
 	}
 }
@@ -1973,16 +1973,57 @@ caucasus_expulsions.1 = {
 	}
 
 	immediate = {
-		random_scope_state = {
+		if = { #HMPS: the first wave always comes from Kuban while Russia has Circassians there
 			limit = {
-				region = sr:region_russia
-				any_scope_pop = {
-					culture = cu:circassian
+				any_scope_state = {
+					state_region = s:STATE_KUBAN
+					any_scope_pop = {
+						culture = cu:circassian
+					}
 				}
 			}
-			save_scope_as = circassian_expulsion_state
+			random_scope_state = {
+				limit = {
+					state_region = s:STATE_KUBAN
+					any_scope_pop = {
+						culture = cu:circassian
+					}
+				}
+				save_scope_as = circassian_expulsion_state
+			}
+		}
+		else = {
+			random_scope_state = {
+				limit = {
+					region = sr:region_russia
+					any_scope_pop = {
+						culture = cu:circassian
+					}
+				}
+				save_scope_as = circassian_expulsion_state
+			}
 		}
 		circassian_expulsion_pick_destination_effect = yes # this sets expulsion_destination_country and expulsion_destination_state
+		if = { #HMPS: the first deportation always lands in Trabzon, unless Russia owns any part of it
+			limit = {
+				NOT = { has_state_in_state_region = STATE_TRABZON }
+				any_country = {
+					NOT = { this = ROOT }
+					any_scope_state = { state_region = s:STATE_TRABZON }
+				}
+			}
+			random_country = {
+				limit = {
+					NOT = { this = ROOT }
+					any_scope_state = { state_region = s:STATE_TRABZON }
+				}
+				save_scope_as = expulsion_destination_country
+				random_scope_state = {
+					limit = { state_region = s:STATE_TRABZON }
+					save_scope_as = expulsion_destination_state
+				}
+			}
+		}
 		cu:circassian = {
 			save_scope_as = circassian_culture_scope
 		}
@@ -2009,6 +2050,7 @@ caucasus_expulsions.1 = {
 		set_variable = circassian_events_hidden_a
 
 		scope:circassian_expulsion_state = {
+			hmps_circassian_log_before_kill_effect = yes #HMPS: count Circassians before the deaths
 			if = {
 				limit = {
 					scope:expulsion_destination_country = {
@@ -2026,29 +2068,10 @@ caucasus_expulsions.1 = {
 					culture = cu:circassian
 				}
 			}
-			custom_tooltip = {
-				text = three_pops_deported_tt
-				random_scope_pop = {
-					limit = {
-						culture = cu:circassian
-						strata = lower
-					}
-					move_pop = scope:expulsion_destination_state
-				}
-				random_scope_pop = {
-					limit = {
-						culture = cu:circassian
-						strata = middle
-					}
-					move_pop = scope:expulsion_destination_state
-				}
-				random_scope_pop = {
-					limit = {
-						culture = cu:circassian
-						strata = upper
-					}
-					move_pop = scope:expulsion_destination_state
-				}
+			hmps_circassian_log_after_kill_effect = yes #HMPS: count Circassians after the deaths
+			custom_tooltip = { #HMPS: 23% of every Circassian pop instead of one random pop per stratum
+				text = hmps_circassian_share_deported_tt
+				hmps_circassian_first_deportation_moves_effect = yes #HMPS: no Balkan split; 22.5% may move on to Bulgaria and 10% to Kosovo via hmps_circassian_resettlement.1
 			}
 		}
 		scope:expulsion_destination_country = {
@@ -2062,32 +2085,15 @@ caucasus_expulsions.1 = {
 		set_variable = circassian_events_hidden_b
 
 		scope:circassian_expulsion_state = {
+			hmps_circassian_log_before_kill_effect = yes #HMPS: count Circassians before the deaths
 			kill_population_percent_in_state = {
 				percent = 0.01
 				culture = cu:circassian
 			}
-			custom_tooltip = {
-				text = three_pops_deported_tt
-				random_scope_pop = {
-					limit = {
-						culture = cu:circassian
-						OR = {
-							strata = lower
-							strata = middle
-						}
-					}
-					move_pop = scope:expulsion_destination_state
-				}
-				random_scope_pop = {
-					limit = {
-						culture = cu:circassian
-						OR = {
-							strata = middle
-							strata = upper
-						}
-					}
-					move_pop = scope:expulsion_destination_state
-				}
+			hmps_circassian_log_after_kill_effect = yes #HMPS: count Circassians after the deaths
+			custom_tooltip = { #HMPS: 23% of every Circassian pop instead of one random pop per stratum
+				text = hmps_circassian_share_deported_tt
+				hmps_circassian_first_deportation_moves_effect = yes #HMPS: no Balkan split; 22.5% may move on to Bulgaria and 10% to Kosovo via hmps_circassian_resettlement.1
 			}
 		}
 		scope:expulsion_destination_country = {
@@ -2140,6 +2146,7 @@ caucasus_expulsions.2 = {
 		cu:circassian = {
 			add_tradition_trait = tradition_rumelian
 		}
+		trigger_event = { id = hmps_circassian_resettlement.1 days = 10 } #HMPS: choose where the refugees settle
 
 		ai_chance = {
 			base = 4
@@ -2149,6 +2156,7 @@ caucasus_expulsions.2 = {
 	option = { # Reject the proposal
 		name = caucasus_expulsions.2.b
 		set_variable = refused_circassian_refugees
+		trigger_event = { id = hmps_circassian_resettlement.1 days = 10 } #HMPS: choose where the refugees settle
 		custom_tooltip = circassian_refugees_deportations_tt
 		custom_tooltip = circassian_refugees_warning_tt
 		scope:russia_scope = {

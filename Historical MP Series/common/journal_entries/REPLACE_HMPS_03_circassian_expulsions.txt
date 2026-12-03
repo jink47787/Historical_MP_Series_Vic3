@@ -1,0 +1,246 @@
+﻿REPLACE:je_circassian_expulsions = { #HMPS: every deportation moves 23% of the state's Circassians, 66% of it to the Balkans if chosen in hmps_circassian_resettlement.1; Bulgaria added as a destination only if Ottoman-owned and the Balkan resettlement was chosen
+    icon = "gfx/interface/icons/event_icons/event_skull.dds"
+
+    group = je_group_russia_expansion
+
+    activation_description = {
+        always = yes
+    }
+
+    is_shown_when_inactive = {
+        has_variable = milyutin_memorandum_accepted
+    }
+
+    possible = {
+        custom_tooltip = {
+            text = circassia_defeated_tt
+            NOT = {
+                exists = c:CIR
+            }
+        }
+        cultural_acceptance_base = { target = cu:circassian value < acceptance_status_4 }
+        owns_entire_state_region_uncontested = STATE_KUBAN
+    }
+
+    immediate = {
+        cu:circassian = {
+            save_scope_as = circassian_culture_scope
+        }
+        random_country = {
+			limit = {
+				any_scope_state = {
+                    is_incorporated = yes
+					OR = {
+						state_region = s:STATE_EASTERN_THRACE
+						state_region = s:STATE_KASTAMONU
+						state_region = s:STATE_TRABZON
+						hmps_circassian_bulgaria_landing_trigger = yes #HMPS: Northern Bulgaria, only if Ottoman-owned and the Balkan resettlement was chosen
+					}
+                    NOT = { owner = ROOT }
+				}
+			}
+			save_scope_as = expulsion_destination_country
+            trigger_event = { id = caucasus_expulsions.2 days = 3 popup = yes }
+		}
+    }
+
+    scripted_button = russia_halt_circassian_expulsions
+
+    outcome = {
+        header = je_standard_completion_header
+        effect_header = je_standard_on_completion_header
+        color = "gold_positive"
+        conclusion_desc = je_standard_completion_conclusion_desc
+        trigger = {
+            #HMPS: a Circassian revolt that takes Kuban would otherwise leave no Russian Caucasus state above 5% and complete the JE
+            owns_entire_state_region_uncontested = STATE_KUBAN
+            custom_tooltip = {
+                text = hmps_circassian_expulsions_no_revolt_tt
+                NOT = {
+                    any_country = {
+                        is_revolutionary = yes
+                        civil_war_origin_country ?= ROOT
+                    }
+                }
+            }
+            any_state_in_caucasus_old = {
+                filter = {
+                    owner = ROOT
+                }
+                custom_tooltip = {
+                    text = circassians_below_5_percent
+                    culture_percent_state = {
+                        target = cu:circassian
+                        value <= 0.05
+                    }
+                }
+                percent = 1
+            }
+        }
+        effect = {
+            if = {
+                limit = {
+                    has_journal_entry = je_tsarpoints_master
+                }
+                je_tsarpoints_add_low = yes
+            }
+            je_circassian_expulsions_cleanup = yes
+        }
+    }
+
+    outcome = {
+        header = je_standard_failure_header
+        effect_header = je_standard_on_failure_header
+        color = "blue_negative"
+        conclusion_desc = je_standard_failure_conclusion_desc
+        trigger = {
+           OR = {
+                custom_tooltip = {
+                    text = has_halted_deportations_tt
+                    has_variable = halted_circassian_deportations
+                }
+                c:RUS ?= {
+                    cultural_acceptance_base = { target = cu:circassian value >= acceptance_status_4 }
+                }
+            }
+        }
+        effect = {
+            je_circassian_expulsions_cleanup = yes
+        }
+    }
+
+    on_monthly_pulse = {
+        events = {
+            caucasus_expulsions.1
+        }
+        effect = {
+            # future deportation events are hidden, effects selected in caucasus_expulsions.1 options apply automatically
+            if = { # caucasus_expulsions.1.a
+                limit = {
+                    has_variable = circassian_events_hidden_a
+                    circassian_expulsion_destination_available_trigger = yes
+                    NOT = {
+                        has_variable = circassian_expulsion_stall
+                    }
+                }
+                random_scope_state = {
+                    limit = {
+                        is_in_geographic_region = geographic_region_caucasus_old
+                        any_scope_pop = {
+                            culture = cu:circassian
+                        }
+                    }
+                    save_scope_as = circassian_expulsion_state
+                }
+                circassian_expulsion_pick_destination_effect = yes # this sets expulsion_destination_country and expulsion_destination_state
+                cu:circassian = {
+                    save_scope_as = circassian_culture
+                }
+                set_variable = {
+                    name = circassian_expulsion_stall
+                    months = 3
+                }
+                scope:circassian_expulsion_state = {
+                	hmps_circassian_log_before_kill_effect = yes #HMPS: count Circassians before the deaths
+                    if = {
+                        limit = {
+                            scope:expulsion_destination_country = {
+                                has_variable = refused_circassian_refugees
+                            }
+                        }
+                        kill_population_percent_in_state = {
+                            percent = 0.06
+                            culture = cu:circassian
+                        }
+                    }
+                    else = {
+                        kill_population_percent_in_state = {
+                            percent = 0.04
+                            culture = cu:circassian
+                        }
+                    }
+                    hmps_circassian_log_after_kill_effect = yes #HMPS: count Circassians after the deaths
+                    custom_tooltip = { #HMPS: 23% of every Circassian pop instead of one random pop per stratum
+                        text = hmps_circassian_share_deported_tt
+                        hmps_circassian_deportation_moves_effect = yes
+                    }
+                }
+                scope:expulsion_destination_country = {
+                    post_notification = ottoman_circassian_refugees_arrived
+                }
+                post_notification = circassians_deported_message
+            }
+            else_if = { # caucasus_expulsions.1.b
+                limit = {
+                    has_variable = circassian_events_hidden_b
+                    circassian_expulsion_destination_available_trigger = yes
+                    NOT = {
+                        has_variable = circassian_expulsion_stall
+                    }
+                }
+                random_scope_state = {
+                    limit = {
+                        is_in_geographic_region = geographic_region_caucasus_old
+                        any_scope_pop = {
+                            culture = cu:circassian
+                        }
+                    }
+                    save_scope_as = circassian_expulsion_state
+                }
+                circassian_expulsion_pick_destination_effect = yes # this sets expulsion_destination_country and expulsion_destination_state
+                cu:circassian = {
+                    save_scope_as = circassian_culture
+                }
+                set_variable = {
+                    name = circassian_expulsion_stall
+                    months = 3
+                }
+                scope:circassian_expulsion_state = {
+                	hmps_circassian_log_before_kill_effect = yes #HMPS: count Circassians before the deaths
+                    kill_population_percent_in_state = {
+                        percent = 0.01
+                        culture = cu:circassian
+                    }
+                    hmps_circassian_log_after_kill_effect = yes #HMPS: count Circassians after the deaths
+                    custom_tooltip = { #HMPS: 23% of every Circassian pop instead of one random pop per stratum
+                        text = hmps_circassian_share_deported_tt
+                        hmps_circassian_deportation_moves_effect = yes
+                    }
+                }
+                scope:expulsion_destination_country = {
+                    post_notification = ottoman_circassian_refugees_arrived
+                }
+                post_notification = circassians_deported_message
+            }
+
+            random_list = {
+                90 = {
+
+                }
+                10 = {
+                    random_country = {
+                        limit = {
+                            NOT = {
+                                this = root
+                            }
+                            any_scope_state = {
+                                OR = {
+                                    state_region = s:STATE_EASTERN_THRACE
+                                    state_region = s:STATE_KASTAMONU
+                                    state_region = s:STATE_TRABZON
+                                    hmps_circassian_bulgaria_landing_trigger = yes #HMPS: Northern Bulgaria, only if Ottoman-owned and the Balkan resettlement was chosen
+                                }
+                            }
+                        }
+                        trigger_event = { id = caucasus_expulsions.3 popup = yes }
+                    }
+                }
+            }
+        }
+    }
+
+    weight = 100
+
+    	
+	should_be_pinned_by_default_uninvolved_or_context = yes
+}
