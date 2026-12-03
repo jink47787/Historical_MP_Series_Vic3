@@ -1,0 +1,313 @@
+﻿# HMPS: vanilla effect from 00_victoria_ip5_scripted_effects.txt, with Bulgaria added as a destination (see hmps_circassian_bulgaria_landing_trigger)
+REPLACE:circassian_expulsion_pick_destination_effect = { # for je_circassian_expulsions and caucasus_expulsions.1, sets the destination country and state
+	random_country = {
+		limit = {
+			any_scope_state = {
+				OR = {
+					state_region = s:STATE_EASTERN_THRACE
+					state_region = s:STATE_KASTAMONU
+					state_region = s:STATE_TRABZON
+					hmps_circassian_bulgaria_landing_trigger = yes #HMPS: Northern Bulgaria, only if Ottoman-owned and the Balkan resettlement was chosen
+				}
+				NOT = { owner = ROOT }
+			}
+		}
+		save_scope_as = expulsion_destination_country
+		random_scope_state = {
+			limit = {
+				OR = {
+					state_region = s:STATE_EASTERN_THRACE
+					state_region = s:STATE_KASTAMONU
+					state_region = s:STATE_TRABZON
+					hmps_circassian_bulgaria_landing_trigger = yes #HMPS: Northern Bulgaria, only if Ottoman-owned and the Balkan resettlement was chosen
+				}
+				NOT = { owner = ROOT }
+			}
+			save_scope_as = expulsion_destination_state
+		}
+	}
+}
+
+# HMPS: replaces vanilla's "one random pop per stratum" deportation in je_circassian_expulsions (every deportation after the first)
+# State scope (scope:circassian_expulsion_state), after the deaths. Moves 23% of every Circassian pop.
+# If the destination country chose option a of hmps_circassian_resettlement.1 and has two eligible Balkan states, 66% of it goes to the Balkans
+# and the other 34% to scope:expulsion_destination_state:
+# - one Balkan state with the migration decree (hmps_circassian_migration_decree_trigger): it takes the whole 66%
+# - two or more with the decree: 33% to each of two random decreed states
+# - none with the decree: 33% to each of two random eligible states
+# Otherwise all of it goes to scope:expulsion_destination_state.
+# move_partial_pop takes a share of what is left of the pop, and script numbers allow only three decimals, so:
+# two states: 0.076 + 0.082 of the remaining 0.924 + 0.092 of the remaining 0.848 = 23.0%
+# one state:  0.152 + 0.092 of the remaining 0.848 = 23.0%
+hmps_circassian_deportation_moves_effect = {
+	if = { # a wave headed for Northern Bulgaria goes entirely to a Balkan state with the migration decree, if there is one
+		limit = {
+			hmps_circassian_bulgaria_wave_to_decree_trigger = yes
+		}
+		scope:expulsion_destination_country = {
+			random_scope_state = {
+				limit = {
+					hmps_circassian_balkan_resettlement_state_trigger = yes
+					hmps_circassian_migration_decree_trigger = yes
+				}
+				save_temporary_scope_as = hmps_circassian_balkan_state
+			}
+		}
+	}
+	else_if = {
+		limit = {
+			scope:expulsion_destination_country ?= {
+				has_variable = hmps_circassians_to_balkans
+				any_scope_state = {
+					hmps_circassian_balkan_resettlement_state_trigger = yes
+					count >= 2 # with only one, the main destination takes the whole deportation
+				}
+			}
+		}
+		scope:expulsion_destination_country = {
+			# decreed states first; with only one, hmps_circassian_balkan_state_2 stays empty and that state takes the whole Balkan share
+			random_scope_state = {
+				limit = {
+					hmps_circassian_balkan_resettlement_state_trigger = yes
+					hmps_circassian_migration_decree_trigger = yes
+				}
+				save_temporary_scope_as = hmps_circassian_balkan_state
+			}
+			if = {
+				limit = { exists = scope:hmps_circassian_balkan_state }
+				random_scope_state = {
+					limit = {
+						hmps_circassian_balkan_resettlement_state_trigger = yes
+						hmps_circassian_migration_decree_trigger = yes
+						NOT = { this = scope:hmps_circassian_balkan_state }
+					}
+					save_temporary_scope_as = hmps_circassian_balkan_state_2
+				}
+			}
+			else = { # no decree anywhere: two random eligible states
+				random_scope_state = {
+					limit = {
+						hmps_circassian_balkan_resettlement_state_trigger = yes
+					}
+					save_temporary_scope_as = hmps_circassian_balkan_state
+				}
+				random_scope_state = {
+					limit = {
+						hmps_circassian_balkan_resettlement_state_trigger = yes
+						NOT = { this = scope:hmps_circassian_balkan_state }
+					}
+					save_temporary_scope_as = hmps_circassian_balkan_state_2
+				}
+			}
+		}
+	}
+	hmps_circassian_log_before_moves_effect = yes
+	every_scope_pop = {
+		limit = {
+			culture = cu:circassian
+		}
+		if = {
+			limit = {
+				exists = scope:hmps_circassian_balkan_state_2
+			}
+			move_partial_pop = { # 33% of the 23%
+				state = scope:hmps_circassian_balkan_state
+				population_ratio = 0.076
+			}
+			move_partial_pop = { # another 33% of the 23%
+				state = scope:hmps_circassian_balkan_state_2
+				population_ratio = 0.082
+			}
+			move_partial_pop = { # the other 34% of the 23%
+				state = scope:expulsion_destination_state
+				population_ratio = 0.092
+			}
+		}
+		else_if = { # Bulgaria-bound wave redirected to a decreed state: all of it
+			limit = {
+				exists = scope:hmps_circassian_balkan_state
+				hmps_circassian_bulgaria_wave_to_decree_trigger = yes
+			}
+			move_partial_pop = {
+				state = scope:hmps_circassian_balkan_state
+				population_ratio = 0.23
+			}
+		}
+		else_if = { # the only decreed state
+			limit = {
+				exists = scope:hmps_circassian_balkan_state
+			}
+			move_partial_pop = { # 66% of the 23%
+				state = scope:hmps_circassian_balkan_state
+				population_ratio = 0.152
+			}
+			move_partial_pop = { # the other 34% of the 23%
+				state = scope:expulsion_destination_state
+				population_ratio = 0.092
+			}
+		}
+		else = {
+			move_partial_pop = {
+				state = scope:expulsion_destination_state
+				population_ratio = 0.23
+			}
+		}
+	}
+	hmps_circassian_log_deportation_effect = yes
+}
+
+# HMPS: the first deportation, in caucasus_expulsions.1. Same state scope as above.
+# Moves 23% of every Circassian pop to scope:expulsion_destination_state (normally Trabzon) with no Balkan split,
+# and remembers the landing state and the batch size for hmps_circassian_first_batch_to_balkans_effect
+hmps_circassian_first_deportation_moves_effect = { # exempt from the migration decree redirect
+	hmps_circassian_log_before_moves_effect = yes
+	every_scope_pop = {
+		limit = {
+			culture = cu:circassian
+		}
+		move_partial_pop = {
+			state = scope:expulsion_destination_state
+			population_ratio = 0.23
+		}
+	}
+	scope:expulsion_destination_state = {
+		set_global_variable = {
+			name = hmps_circassian_first_batch_size
+			value = hmps_circassian_move_gain_value
+		}
+	}
+	set_global_variable = {
+		name = hmps_circassian_first_landing_state
+		value = scope:expulsion_destination_state
+	}
+	set_global_variable = { # shown as numbers in hmps_circassian_resettlement.1
+		name = hmps_circassian_first_batch_bulgaria_count
+		value = {
+			value = global_var:hmps_circassian_first_batch_size
+			multiply = hmps_circassian_first_batch_bulgaria_share
+		}
+	}
+	set_global_variable = {
+		name = hmps_circassian_first_batch_kosovo_count
+		value = {
+			value = global_var:hmps_circassian_first_batch_size
+			multiply = hmps_circassian_first_batch_kosovo_share
+		}
+	}
+	hmps_circassian_log_deportation_effect = yes
+	hmps_circassian_first_batch_to_balkans_effect = yes # if the Ottomans already chose the Balkan resettlement
+}
+
+# HMPS: 22.5% of the first deportation's refugees move on from where they landed to Northern Bulgaria (Varna), and 10% to Kosovo,
+# or to a random Ottoman Balkan state instead when the Ottomans do not own Kosovo.
+# Runs from whichever comes second: the first deportation, or option a of hmps_circassian_resettlement.1.
+# Each move needs the Ottomans to own the target and to have chosen the Balkan resettlement; each runs at most once.
+hmps_circassian_first_batch_to_balkans_effect = {
+	hmps_circassian_first_batch_move_on_effect = { REGION = STATE_BULGARIA SHARE = hmps_circassian_first_batch_bulgaria_share }
+	if = {
+		limit = {
+			s:STATE_KOSOVO = { any_scope_state = { owner ?= c:TUR } }
+			NOT = { has_global_variable = hmps_circassian_first_batch_sent_balkan_fallback } # only one of the two ever receives this share
+		}
+		hmps_circassian_first_batch_move_on_effect = { REGION = STATE_KOSOVO SHARE = hmps_circassian_first_batch_kosovo_share }
+	}
+	else_if = {
+		limit = {
+			NOT = { has_global_variable = hmps_circassian_first_batch_sent_STATE_KOSOVO }
+			NOT = { has_global_variable = hmps_circassian_first_batch_sent_balkan_fallback }
+			has_global_variable = hmps_circassian_first_batch_size
+			global_var:hmps_circassian_first_landing_state ?= {
+				any_scope_pop = { culture = cu:circassian }
+			}
+			c:TUR ?= {
+				has_variable = hmps_circassians_to_balkans
+				any_scope_state = { hmps_circassian_balkan_resettlement_state_trigger = yes }
+			}
+		}
+		set_global_variable = hmps_circassian_first_batch_sent_balkan_fallback
+		c:TUR = {
+			random_scope_state = {
+				limit = { hmps_circassian_balkan_resettlement_state_trigger = yes } # excludes Eastern Thrace and Bulgaria, so never the landing state
+				save_temporary_scope_as = hmps_circassian_move_on_state
+			}
+		}
+		hmps_circassian_first_batch_move_to_state_effect = { SHARE = hmps_circassian_first_batch_kosovo_share }
+	}
+}
+
+# $REGION$ = state region the share moves to, $SHARE$ = share of the first batch's size,
+# not of every Circassian already living in the landing state.
+hmps_circassian_first_batch_move_on_effect = {
+	if = {
+		limit = {
+			NOT = { has_global_variable = hmps_circassian_first_batch_sent_$REGION$ }
+			has_global_variable = hmps_circassian_first_batch_size
+			global_var:hmps_circassian_first_landing_state ?= { # still a valid state with Circassians to move, and not the target itself
+				any_scope_pop = { culture = cu:circassian }
+				NOT = { state_region = s:$REGION$ }
+			}
+			s:$REGION$ = {
+				any_scope_state = {
+					owner = {
+						c:TUR ?= this
+						has_variable = hmps_circassians_to_balkans
+					}
+				}
+			}
+		}
+		set_global_variable = hmps_circassian_first_batch_sent_$REGION$
+		s:$REGION$ = {
+			random_scope_state = {
+				limit = {
+					owner = {
+						c:TUR ?= this
+						has_variable = hmps_circassians_to_balkans
+					}
+				}
+				save_temporary_scope_as = hmps_circassian_move_on_state
+			}
+		}
+		hmps_circassian_first_batch_move_to_state_effect = { SHARE = $SHARE$ }
+	}
+}
+
+# Moves $SHARE$ of the first batch's size from the landing state to scope:hmps_circassian_move_on_state
+hmps_circassian_first_batch_move_to_state_effect = {
+	global_var:hmps_circassian_first_landing_state ?= {
+		# share of each Circassian pop in the landing state that makes up $SHARE$ of the first batch
+		set_global_variable = {
+			name = hmps_circassian_first_batch_ratio
+			value = {
+				value = global_var:hmps_circassian_first_batch_size
+				multiply = $SHARE$
+				divide = {
+					value = hmps_circassian_pop_in_state_value
+					min = 1
+				}
+				max = 1
+			}
+		}
+		scope:hmps_circassian_move_on_state = {
+			set_variable = {
+				name = hmps_circassian_count_before_move
+				value = hmps_circassian_pop_in_state_value
+			}
+		}
+		every_scope_pop = {
+			limit = {
+				culture = cu:circassian
+			}
+			move_partial_pop = {
+				state = scope:hmps_circassian_move_on_state
+				population_ratio = global_var:hmps_circassian_first_batch_ratio
+			}
+		}
+		hidden_effect = {
+			scope:hmps_circassian_move_on_state = {
+				debug_log = "[TimeKeeper.GetCurrentDate.GetString]: HMPS Circassian first batch: share of [GetGlobalVariable('hmps_circassian_first_batch_size').GetValue|0] moved on to [THIS.GetState.GetNameNoFormatting]: +[THIS.ScriptValue('hmps_circassian_move_gain_value')|0] Circassians"
+				remove_variable = hmps_circassian_count_before_move
+			}
+		}
+	}
+	remove_global_variable = hmps_circassian_first_batch_ratio
+}

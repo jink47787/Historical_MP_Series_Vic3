@@ -1,0 +1,54 @@
+﻿# HMPS: Balkan states that can receive resettled Circassian refugees (hmps_circassian_resettlement.1, option a)
+# Eastern Thrace and Bulgaria are excluded because they are already deportation destinations
+hmps_circassian_balkan_resettlement_state_trigger = {
+	region = sr:region_balkans
+	is_incorporated = yes
+	NOR = {
+		state_region = s:STATE_EASTERN_THRACE
+		state_region = s:STATE_BULGARIA
+	}
+}
+
+# HMPS: Northern Bulgaria (Varna) is a deportation destination only while the Ottomans own it and have chosen the Balkan resettlement
+# (hmps_circassian_resettlement.1 option a sets hmps_circassians_to_balkans)
+hmps_circassian_bulgaria_landing_trigger = {
+	state_region = s:STATE_BULGARIA
+	owner = {
+		c:TUR ?= this
+		has_variable = hmps_circassians_to_balkans
+	}
+}
+
+# HMPS: vanilla trigger from 00_ip5_victoria_scripted_triggers.txt, with Bulgaria added as a destination (see hmps_circassian_bulgaria_landing_trigger)
+REPLACE:circassian_expulsion_destination_available_trigger = { # for je_circassian_expulsions and caucasus_expulsions.1, checks that there is an available state not owned by Russia
+	any_state_region = {
+		any_scope_state = {
+			OR = {
+				state_region = s:STATE_EASTERN_THRACE
+				state_region = s:STATE_KASTAMONU
+				state_region = s:STATE_TRABZON
+				hmps_circassian_bulgaria_landing_trigger = yes #HMPS: Northern Bulgaria, only if Ottoman-owned and the Balkan resettlement was chosen
+			}
+			NOT = { owner = ROOT }
+		}
+	}
+}
+
+# HMPS: state has the migration decree (Greener Grass Campaign, either version); later Balkan deportations go to these states first
+hmps_circassian_migration_decree_trigger = {
+	OR = {
+		has_decree = decree_greener_grass_campaign
+		has_decree = decree_greener_grass_campaign_tsarpoints
+	}
+}
+
+# HMPS: the wave is headed for Northern Bulgaria and the destination country has a Balkan state with the migration decree to take it instead
+hmps_circassian_bulgaria_wave_to_decree_trigger = {
+	scope:expulsion_destination_state ?= { state_region = s:STATE_BULGARIA }
+	scope:expulsion_destination_country ?= {
+		any_scope_state = {
+			hmps_circassian_balkan_resettlement_state_trigger = yes
+			hmps_circassian_migration_decree_trigger = yes
+		}
+	}
+}

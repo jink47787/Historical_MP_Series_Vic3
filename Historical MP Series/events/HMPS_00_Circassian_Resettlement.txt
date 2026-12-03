@@ -1,0 +1,178 @@
+﻿namespace = hmps_circassian_resettlement
+
+hmps_circassian_resettlement.1 = { #HMPS: destination country decides where Circassian refugees settle; fired from both options of caucasus_expulsions.2
+	type = country_event
+	placement = ROOT
+
+	icon = "gfx/interface/icons/event_icons/event_scales.dds"
+	event_image = {
+		video = "southamerica_war_civilians" # vanilla's fallback for the mountain-pass refugees picture; plays its own sound
+	}
+
+	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+
+	title = hmps_circassian_resettlement.1.t
+	desc = hmps_circassian_resettlement.1.d
+	flavor = hmps_circassian_resettlement.1.f
+
+	duration = 3
+
+	fire_only_once = yes
+
+	trigger = {
+		# Triggered by caucasus_expulsions.2
+	}
+
+	immediate = {
+		cu:circassian = {
+			save_scope_as = circassian_culture_scope
+		}
+		c:RUS ?= {
+			save_scope_as = russia_scope
+		}
+	}
+
+	option = { # Settle 66% of each later deportation in the Balkans; part of the first moves on to Bulgaria and Kosovo (or a random Ottoman Balkan state)
+		name = hmps_circassian_resettlement.1.a
+		default_option = yes
+		trigger = {
+			custom_tooltip = {
+				text = hmps_circassian_resettlement_needs_balkan_state_tt
+				any_scope_state = {
+					hmps_circassian_balkan_resettlement_state_trigger = yes
+				}
+			}
+		}
+		show_as_unavailable = { # greyed out instead of hidden when there is nowhere in the Balkans to settle them
+			NOT = {
+				any_scope_state = {
+					hmps_circassian_balkan_resettlement_state_trigger = yes
+				}
+			}
+		}
+		custom_tooltip = hmps_circassian_resettlement_decree_tt # first line: how to steer the later waves
+		set_variable = hmps_circassians_to_balkans
+		custom_tooltip = hmps_circassian_resettlement_balkans_tt
+		# first wave moving on: exact numbers once it has landed, otherwise a general line; each only if the Ottomans own that state
+		if = {
+			limit = {
+				s:STATE_BULGARIA = { any_scope_state = { owner ?= c:TUR } }
+				NOT = { global_var:hmps_circassian_first_landing_state ?= { state_region = s:STATE_BULGARIA } }
+			}
+			if = {
+				limit = { has_global_variable = hmps_circassian_first_batch_bulgaria_count }
+				custom_tooltip = hmps_circassian_first_batch_bulgaria_tt
+			}
+			else = {
+				custom_tooltip = hmps_circassian_first_batch_bulgaria_pending_tt
+			}
+		}
+		if = {
+			limit = {
+				s:STATE_KOSOVO = { any_scope_state = { owner ?= c:TUR } }
+				NOT = { global_var:hmps_circassian_first_landing_state ?= { state_region = s:STATE_KOSOVO } }
+			}
+			if = {
+				limit = { has_global_variable = hmps_circassian_first_batch_kosovo_count }
+				custom_tooltip = hmps_circassian_first_batch_kosovo_tt
+			}
+			else = {
+				custom_tooltip = hmps_circassian_first_batch_kosovo_pending_tt
+			}
+		}
+		else_if = { # a random Ottoman Balkan state takes Kosovo's share when the Ottomans do not hold Kosovo
+			limit = {
+				c:TUR ?= { any_scope_state = { hmps_circassian_balkan_resettlement_state_trigger = yes } }
+			}
+			if = {
+				limit = { has_global_variable = hmps_circassian_first_batch_kosovo_count }
+				custom_tooltip = hmps_circassian_first_batch_balkan_fallback_tt
+			}
+			else = {
+				custom_tooltip = hmps_circassian_first_batch_balkan_fallback_pending_tt
+			}
+		}
+		hidden_effect = {
+			hmps_circassian_first_batch_to_balkans_effect = yes # runs now if the first deportation already landed, otherwise when it does
+		}
+		custom_tooltip = { # one line instead of a community and radicals line for every state
+			text = hmps_circassian_balkan_communities_tt
+			every_scope_state = {
+				limit = {
+					region = sr:region_balkans
+				}
+				add_cultural_community = cu:circassian
+				create_pop = { # a token Circassian pop alongside each new community
+					culture = circassian
+					religion = sunni
+					size = 10
+				}
+				# 1% radicals among every non-Sunni religion present
+				if = {
+					limit = { any_scope_pop = { religion = rel:orthodox } }
+					add_radicals_in_state = {
+						value = 0.01
+						religion = rel:orthodox
+					}
+				}
+				if = {
+					limit = { any_scope_pop = { religion = rel:catholic } }
+					add_radicals_in_state = {
+						value = 0.01
+						religion = rel:catholic
+					}
+				}
+				if = {
+					limit = { any_scope_pop = { religion = rel:protestant } }
+					add_radicals_in_state = {
+						value = 0.01
+						religion = rel:protestant
+					}
+				}
+				if = {
+					limit = { any_scope_pop = { religion = rel:oriental_orthodox } }
+					add_radicals_in_state = {
+						value = 0.01
+						religion = rel:oriental_orthodox
+					}
+				}
+				if = {
+					limit = { any_scope_pop = { religion = rel:shiite } }
+					add_radicals_in_state = {
+						value = 0.01
+						religion = rel:shiite
+					}
+				}
+				if = {
+					limit = { any_scope_pop = { religion = rel:jewish } }
+					add_radicals_in_state = {
+						value = 0.01
+						religion = rel:jewish
+					}
+				}
+			}
+		}
+		ai_chance = {
+			base = 1
+		}
+	}
+
+	option = { # Keep them in Anatolia: no Balkan split, and Bulgaria receives no deportations
+		name = hmps_circassian_resettlement.1.b
+		trigger = { # AI always settles them in Rumelia; it only keeps them in Anatolia when option a is unavailable
+			OR = {
+				is_ai = no
+				NOT = {
+					any_scope_state = {
+						hmps_circassian_balkan_resettlement_state_trigger = yes
+					}
+				}
+			}
+		}
+		custom_tooltip = hmps_circassian_resettlement_anatolia_tt
+
+		ai_chance = {
+			base = 0
+		}
+	}
+}
