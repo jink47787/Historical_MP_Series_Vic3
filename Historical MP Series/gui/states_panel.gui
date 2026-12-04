@@ -1678,27 +1678,6 @@ types state_panel_types
 			}
 
 			state_panel_status_item_small = {
-				visible = "[State.HasConstructionQueued]"
-				datacontext = "[State.AccessOwner]"
-				tooltip = "CONSTRUCTION_QUEUE_TOOLTIP"
-
-				blockoverride "texture" {
-					texture = "gfx/interface/icons/state_status_icons/has_construction.dds"
-				}
-
-				blockoverride "name" {
-					datacontext = "[State.AccessOwner]"
-					text = "STATE_CONSTRUCTION"
-				}
-
-				blockoverride "goto" {
-					visible = "[State.IsOwner(GetPlayer)]"
-					tooltip = "GO_TO_BUTTON_CONSTRUCTION_QUEUE"
-					onclick = "[InformationPanelBar.OpenConstructionPanel(GetPlayer.Self)]"
-				}
-			}
-
-			state_panel_status_item_small = {
 				visible = "[State.IsMassMigrationTarget]"
 				tooltip = "TOOLTIP_MASS_MIGRATION_TARGET"
 
@@ -1938,6 +1917,7 @@ types state_panel_types
 
 			state_panel_status_item_small = {
 				tooltip = "STATE_WORLD_MARKET_ACCESS_DESC"
+				tooltip_enabled = "[Not(RightClickMenuManager.IsConstructionAmountMenuOpen)]"
 				alwaystransparent = no
 
 				blockoverride "texture" {
@@ -1959,6 +1939,7 @@ types state_panel_types
 					button_icon_plus_action = {
 						visible = "[And(IsValid( Building.QueueConstruction ), EqualTo_int32(State.GetTradeCapacity,'(int32)0'))]"
 						tooltip = "[Building.GetQueueConstructionTooltip]"
+						tooltip_enabled = "[Not(RightClickMenuManager.IsConstructionAmountMenuOpenFor( Building.Self ))]"
 						# HMPS: queue tools Alt-click to front (freethebrain)
 						pressed_modifiers = {
 onalt = "[GetVariableSystem.Set('vqbs_alt', 'yes')]"
@@ -1984,6 +1965,7 @@ onclick = "[GetVariableSystem.Set('vqbs_target_type', Building.GetBuildingType.G
 onclick = "[GetVariableSystem.SetIf('vqbs_phase', 'wait', And(And(And(GetVariableSystem.HasValue('vqbs_alt', 'yes'), IsValid( Building.QueueConstruction )), GreaterThan_int32(GetDataModelSize(AccessPlayer.AccessGovernmentConstructionQueue), '(int32)0')), Not(GetVariableSystem.HasValue('vqbs_overlap', 'yes'))))]"
 onclick = "[GetVariableSystem.Clear('vqbs_alt')]"
 onclick = "[Execute( Building.QueueConstruction )]"
+						onrightclick = "[RightClickMenuManager.ToggleConstructionAmountMenu( Building.Self, PdxGuiWidget.AccessSelf )]"
 
 						position = { -5 5 }
 						size = { 25 25 }
@@ -2004,17 +1986,25 @@ onclick = "[Execute( Building.QueueConstruction )]"
 			}
 
 			state_panel_status_item_small = {
-				tooltip = "STATE_TRADE_CAPACITY_DESC"
 				visible = "[GreaterThan_int32(State.GetTradeCapacity,'(int32)0')]"
 				alwaystransparent = no
+				tooltip_enabled = "[Not(RightClickMenuManager.IsConstructionAmountMenuOpen)]"
+				tooltip = "STATE_TRADE_CAPACITY_DESC"
+
+				blockoverride "spacing" {
+					spacing = 2
+				}
 
 				blockoverride "texture" {
 					texture = "gfx/interface/icons/state_status_icons/trade_capacity.dds"
 				}
 
 				blockoverride "title" {
+					allow_outside = yes
+
 					widget = {
-						size = { 160 25 }
+						size = { 160 20 }
+						allow_outside = yes
 
 						textbox = {
 							parentanchor = vcenter
@@ -2027,13 +2017,11 @@ onclick = "[Execute( Building.QueueConstruction )]"
 
 						flowcontainer = {
 							parentanchor = right|vcenter
-							spacing = 1
 							datacontext = "[State.AccessBuilding('building_trade_center')]"
 
 							button_icon_plus_action = {
 								visible = "[IsValid( Building.QueueConstruction )]"
 								size = { 25 25 }
-								tooltip = "[Building.GetQueueConstructionTooltip]"
 							# HMPS: queue tools Alt-click to front (freethebrain)
 							pressed_modifiers = {
 onalt = "[GetVariableSystem.Set('vqbs_alt', 'yes')]"
@@ -2059,6 +2047,9 @@ onclick = "[GetVariableSystem.Set('vqbs_target_type', Building.GetBuildingType.G
 onclick = "[GetVariableSystem.SetIf('vqbs_phase', 'wait', And(And(And(GetVariableSystem.HasValue('vqbs_alt', 'yes'), IsValid( Building.QueueConstruction )), GreaterThan_int32(GetDataModelSize(AccessPlayer.AccessGovernmentConstructionQueue), '(int32)0')), Not(GetVariableSystem.HasValue('vqbs_overlap', 'yes'))))]"
 onclick = "[GetVariableSystem.Clear('vqbs_alt')]"
 onclick = "[Execute( Building.QueueConstruction )]"
+								onrightclick = "[RightClickMenuManager.ToggleConstructionAmountMenu( Building.Self, PdxGuiWidget.AccessSelf )]"
+								tooltip_enabled = "[Not(RightClickMenuManager.IsConstructionAmountMenuOpenFor( Building.Self ))]"
+								tooltip = "[Building.GetQueueConstructionTooltip]"
 							}
 
 							button_icon_goto = {
@@ -2120,6 +2111,7 @@ onclick = "[Execute( Building.QueueConstruction )]"
 			state_panel_status_item_small = {
 				name = "tutorial_highlight_state_infrastructure"
 				tooltip = "STATE_INFRASTRUCTURE_DESC"
+				tooltip_enabled = "[Not(RightClickMenuManager.IsConstructionAmountMenuOpen)]"
 				alwaystransparent = no
 
 				blockoverride "texture" {
@@ -2138,6 +2130,7 @@ onclick = "[Execute( Building.QueueConstruction )]"
 						datacontext = "[State.GetBuilding('building_railway')]"
 						visible = "[IsValid( Building.QueueConstruction )]"
 						tooltip = "[Building.GetQueueConstructionTooltip]"
+						tooltip_enabled = "[Not(RightClickMenuManager.IsConstructionAmountMenuOpenFor( Building.Self ))]"
 						# HMPS: queue tools Alt-click to front (freethebrain)
 						pressed_modifiers = {
 onalt = "[GetVariableSystem.Set('vqbs_alt', 'yes')]"
@@ -2163,12 +2156,14 @@ onclick = "[GetVariableSystem.Set('vqbs_target_type', Building.GetBuildingType.G
 onclick = "[GetVariableSystem.SetIf('vqbs_phase', 'wait', And(And(And(GetVariableSystem.HasValue('vqbs_alt', 'yes'), IsValid( Building.QueueConstruction )), GreaterThan_int32(GetDataModelSize(AccessPlayer.AccessGovernmentConstructionQueue), '(int32)0')), Not(GetVariableSystem.HasValue('vqbs_overlap', 'yes'))))]"
 onclick = "[GetVariableSystem.Clear('vqbs_alt')]"
 onclick = "[Execute( Building.QueueConstruction )]"
+						onrightclick = "[RightClickMenuManager.ToggleConstructionAmountMenu( Building.Self, PdxGuiWidget.AccessSelf )]"
 					}
 				}
 			}
 
 			state_panel_status_item_small = {
 				tooltip = "STATE_TAX_CAPACITY_DESC"
+				tooltip_enabled = "[Not(RightClickMenuManager.IsConstructionAmountMenuOpen)]"
 				alwaystransparent = no
 
 				blockoverride "texture" {
@@ -2187,6 +2182,7 @@ onclick = "[Execute( Building.QueueConstruction )]"
 						datacontext = "[State.GetBuilding('building_government_administration')]"
 						visible = "[IsValid( Building.QueueConstruction )]"
 						tooltip = "[Building.GetQueueConstructionTooltip]"
+						tooltip_enabled = "[Not(RightClickMenuManager.IsConstructionAmountMenuOpenFor( Building.Self ))]"
 						# HMPS: queue tools Alt-click to front (freethebrain)
 						pressed_modifiers = {
 onalt = "[GetVariableSystem.Set('vqbs_alt', 'yes')]"
@@ -2212,7 +2208,29 @@ onclick = "[GetVariableSystem.Set('vqbs_target_type', Building.GetBuildingType.G
 onclick = "[GetVariableSystem.SetIf('vqbs_phase', 'wait', And(And(And(GetVariableSystem.HasValue('vqbs_alt', 'yes'), IsValid( Building.QueueConstruction )), GreaterThan_int32(GetDataModelSize(AccessPlayer.AccessGovernmentConstructionQueue), '(int32)0')), Not(GetVariableSystem.HasValue('vqbs_overlap', 'yes'))))]"
 onclick = "[GetVariableSystem.Clear('vqbs_alt')]"
 onclick = "[Execute( Building.QueueConstruction )]"
+						onrightclick = "[RightClickMenuManager.ToggleConstructionAmountMenu( Building.Self, PdxGuiWidget.AccessSelf )]"
 					}
+				}
+			}
+
+			state_panel_status_item_small = {
+				visible = "[State.HasConstructionQueued]"
+				datacontext = "[State.AccessOwner]"
+				tooltip = "CONSTRUCTION_QUEUE_TOOLTIP"
+
+				blockoverride "texture" {
+					texture = "gfx/interface/icons/state_status_icons/has_construction.dds"
+				}
+
+				blockoverride "name" {
+					datacontext = "[State.AccessOwner]"
+					text = "STATE_CONSTRUCTION"
+				}
+
+				blockoverride "goto" {
+					visible = "[State.IsOwner(GetPlayer)]"
+					tooltip = "GO_TO_BUTTON_CONSTRUCTION_QUEUE"
+					onclick = "[InformationPanelBar.OpenConstructionPanel(GetPlayer.Self)]"
 				}
 			}
 
@@ -4005,6 +4023,7 @@ onclick = "[Execute( Building.QueueConstruction )]"
 				building_item_condensed = {
 					datacontext = "[StatesPanel.AccessBuilding('building_urban_center')]"
 
+					tooltip_enabled = "[Not(RightClickMenuManager.IsConstructionAmountMenuOpenFor( Building.Self ))]"
 					tooltipwidget = {
 						FancyTooltip_Building = {}
 					}
@@ -4018,6 +4037,7 @@ onclick = "[Execute( Building.QueueConstruction )]"
 					visible = "[GreaterThan_int32(Building.GetExpansionLevel, '(int32)0')]"
 					datacontext = "[StatesPanel.AccessBuilding('building_trade_center')]"
 
+					tooltip_enabled = "[Not(RightClickMenuManager.IsConstructionAmountMenuOpenFor( Building.Self ))]"
 					tooltipwidget = {
 						FancyTooltip_Building = {}
 					}
@@ -4031,6 +4051,7 @@ onclick = "[Execute( Building.QueueConstruction )]"
 					visible = "[GreaterThan_int32(Building.GetExpansionLevel, '(int32)0')]"
 					datacontext = "[StatesPanel.AccessBuilding('building_manor_house')]"
 
+					tooltip_enabled = "[Not(RightClickMenuManager.IsConstructionAmountMenuOpenFor( Building.Self ))]"
 					tooltipwidget = {
 						FancyTooltip_Building = {}
 					}
@@ -4044,6 +4065,7 @@ onclick = "[Execute( Building.QueueConstruction )]"
 					visible = "[GreaterThan_int32(Building.GetExpansionLevel, '(int32)0')]"
 					datacontext = "[StatesPanel.AccessBuilding('building_financial_district')]"
 
+					tooltip_enabled = "[Not(RightClickMenuManager.IsConstructionAmountMenuOpenFor( Building.Self ))]"
 					tooltipwidget = {
 						FancyTooltip_Building = {}
 					}
@@ -4074,6 +4096,7 @@ onclick = "[Execute( Building.QueueConstruction )]"
 				building_item_condensed = {
 					datacontext = "[StatesPanel.AccessSubsistenceBuilding]"
 
+					tooltip_enabled = "[Not(RightClickMenuManager.IsConstructionAmountMenuOpenFor( Building.Self ))]"
 					tooltipwidget = {
 						FancyTooltip_Building = {}
 					}
@@ -4095,6 +4118,7 @@ onclick = "[Execute( Building.QueueConstruction )]"
 				building_item_condensed = {
 					datacontext = "[StatesPanel.AccessBuilding('building_barrack')]"
 
+					tooltip_enabled = "[Not(RightClickMenuManager.IsConstructionAmountMenuOpenFor( Building.Self ))]"
 					tooltipwidget = {
 						FancyTooltip_Building = {}
 					}
@@ -4107,6 +4131,7 @@ onclick = "[Execute( Building.QueueConstruction )]"
 				building_item_condensed = {
 					datacontext = "[StatesPanel.AccessBuilding('building_conscription_center')]"
 
+					tooltip_enabled = "[Not(RightClickMenuManager.IsConstructionAmountMenuOpenFor( Building.Self ))]"
 					tooltipwidget = {
 						FancyTooltip_Building = {}
 					}
@@ -4119,6 +4144,7 @@ onclick = "[Execute( Building.QueueConstruction )]"
 				building_item_condensed = {
 					datacontext = "[StatesPanel.AccessBuilding('building_naval_administration')]"
 
+					tooltip_enabled = "[Not(RightClickMenuManager.IsConstructionAmountMenuOpenFor( Building.Self ))]"
 					tooltipwidget = {
 						FancyTooltip_Building = {}
 					}
@@ -4421,6 +4447,7 @@ types building_item_types
 		distribute_visual_state = no
 		onclick = "[InformationPanelBar.OpenBuildingDetailsPanel(Building.AccessSelf)]"
 		onrightclick = "[RightClickMenuManager.ShowForBuilding(Building.AccessSelf)]"
+		tooltip_enabled = "[Not(RightClickMenuManager.IsConstructionAmountMenuOpenFor( Building.Self ))]"
 		tooltipwidget = {
 			FancyTooltip_Building = {}
 		}
@@ -4459,6 +4486,7 @@ types building_item_types
 		button  = {
 			onclick = "[InformationPanelBar.OpenBuildingDetailsPanel(Building.AccessSelf)]"
 			onrightclick = "[RightClickMenuManager.ShowForBuilding(Building.AccessSelf)]"
+			tooltip_enabled = "[Not(RightClickMenuManager.IsConstructionAmountMenuOpenFor( Building.Self ))]"
 			tooltipwidget = {
 				FancyTooltip_Building = {}
 			}
@@ -4893,6 +4921,7 @@ types building_item_types
 				parentanchor = vcenter
 				size = { 45 45 }
 
+				tooltip_enabled = "[Not(RightClickMenuManager.IsConstructionAmountMenuOpenFor( Building.Self ))]"
 				tooltipwidget = {
 					FancyTooltip_Building = {}
 				}
@@ -4979,6 +5008,7 @@ types building_item_types
 							parentanchor = center
 							visible = "[Building.IsPotentialQueueConstruction]"
 							tooltip = "[Building.GetQueueConstructionTooltip]"
+							tooltip_enabled = "[Not(RightClickMenuManager.IsConstructionAmountMenuOpenFor( Building.Self ))]"
 							size = { 29 29 }
 							# HMPS: queue tools Alt-click to front (freethebrain)
 							pressed_modifiers = {
@@ -5005,6 +5035,7 @@ onclick = "[GetVariableSystem.Set('vqbs_target_type', Building.GetBuildingType.G
 onclick = "[GetVariableSystem.SetIf('vqbs_phase', 'wait', And(And(And(GetVariableSystem.HasValue('vqbs_alt', 'yes'), IsValid( Building.QueueConstruction )), GreaterThan_int32(GetDataModelSize(AccessPlayer.AccessGovernmentConstructionQueue), '(int32)0')), Not(GetVariableSystem.HasValue('vqbs_overlap', 'yes'))))]"
 onclick = "[GetVariableSystem.Clear('vqbs_alt')]"
 onclick = "[Execute( Building.QueueConstruction )]"
+							onrightclick = "[RightClickMenuManager.ToggleConstructionAmountMenu( Building.Self, PdxGuiWidget.AccessSelf )]"
 							enabled = "[IsValid( Building.QueueConstruction )]"
 						}
 					}
