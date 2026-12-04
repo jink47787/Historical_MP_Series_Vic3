@@ -22,7 +22,8 @@ modifier_type_key = {
 		ai_value = 0
 		# the alternate modifier definition this type should be treated as in bespoke regions of code. Not generically applicable, used for applying the same effect in contextually appropriate situations
 		translate = battle_offense_add
-		# the modifier typesets this type belongs to, used in code to perform bespoke operations (such as updating cultural community acceptance deltas when a country enacts a law with a modifier entry of this type)
-		type_set = { cultural_acceptance }
+		# the modifier tags this type has, used in code to perform bespoke operations (such as updating cultural community acceptance deltas when a country enacts a law with a modifier entry of this type)
+		# `army` and `navy` place a character modifier under the General or Admiral heading of trait tooltips; ship modifiers count as navy and unit and battle modifiers as army without a tag
+		tags = { cultural_acceptance }
 	}
 }
