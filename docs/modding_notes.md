@@ -3,6 +3,7 @@
 Suggestions for anyone (human or AI assistant) working on the Historical MP Series. They are conventions and design principles the mod follows, not hard rules. When in doubt, ask in the team chat.
 
 ## File and syntax conventions
+- **Rule: mark every change with `#HMPS`.** Put the comment next to each line you add or edit in script files, and say what changed and the original value (e.g. `#HMPS changed from 60`, `#HMPS added, was none`), including edits inside copied vanilla files. For a new block, mark its opening line. For a removed line, leave a `#HMPS removed ...` comment in its place.
 - **UTF-8 with BOM.** Every mod file (.txt, .yml, .gui, .gfx, .asset, .info, ...) starts with the bytes EF BB BF. Keep the BOM when editing. Some editors and tools drop it, so check after saving. (PowerShell 5.1 `Set-Content -Encoding utf8` and Python `encoding='utf-8-sig'` write it.)
 - **Extend existing HMPS files.** Put changes into the existing file with `INJECT:` (additive; negatives allowed) or `REPLACE:`. Create a new file only for genuinely new content (new goods or buildings) or when a vanilla file must be copied; follow HMPS naming (`*_HMPS.txt`, `HMPS_NN_*`, `REPLACE_HMPS_*`).
 - **No backups or archives inside the mod folder.** No `_archive*` or `*backup*` folders and no `*.bak` / `*.before_*` files; the game can load them and they get committed by accident. Keep backups outside the repo.
