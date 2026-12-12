@@ -43,3 +43,4 @@ Edited: `common/history/global/HMPS_global.txt`, `common/on_actions/00_code_on_a
 ## One press per crisis
 
 - Each crisis can be started by a button only once. The Ottoman and Egyptian buttons share one global flag (`hmps_oriental_crisis_pressed`), and the Russian and Circassian buttons share another (`hmps_caucasian_crisis_pressed`). Once either country presses its button, both buttons disappear. Russia's escalate button was previously repeatable until 1900, and that is now once only.
+- The Caucasus involvement (both buttons) also goes to the Ottoman Empire when it is not a Great Power. It is not sent the Circassian Crisis event in that case.
