@@ -45,3 +45,8 @@ Edited: `common/history/global/HMPS_global.txt`, `common/on_actions/00_code_on_a
 - Each crisis can be started by a button only once. The Ottoman and Egyptian buttons share one global flag (`hmps_oriental_crisis_pressed`), and the Russian and Circassian buttons share another (`hmps_caucasian_crisis_pressed`). Once either country presses its button, both buttons disappear. Russia's escalate button was previously repeatable until 1900, and that is now once only.
 - The Caucasus involvement (both buttons) also goes to the Ottoman Empire when it is not a Great Power. It is not sent the Circassian Crisis event in that case.
 - The French Military Mission to Egypt treaty (France-Egypt, vanilla start) is removed. This uses a mod copy of vanilla's `common/history/treaties/00_historical_treaties.txt` without that treaty, so vanilla changes to that file do not carry over.
+
+## Ottomans
+
+- The Sick Man of Europe modifier now cuts subject payments by 90% (was 80%), in `z_HMPS_content_3_modifiers.txt`.
+- The same modifier now adds +0.05 weekly liberty desire to all of the country's subjects. Completing the Reclaim Egypt entry cancels that part (through the `hmps_sick_man_subjects_pacified` modifier).
