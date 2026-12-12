@@ -1,0 +1,56 @@
+#HMPS: triggers for the Oriental Crisis / Caucasus crisis buttons (HMPS_crisis_buttons.txt)
+
+# True if Egypt owns part of $STATE$ and the Ottomans still claim it
+hmps_tur_claims_egy_state = {
+	exists = s:$STATE$.region_state:EGY
+	s:$STATE$.region_state:EGY ?= {
+		has_claim_by = c:TUR
+	}
+}
+
+# True if Egypt owns Adana (or, failing that, Aleppo) and the Ottomans still claim it: the single demand of the Ottoman Oriental Crisis
+hmps_tur_has_oriental_crisis_target = {
+	OR = {
+		hmps_tur_claims_egy_state = { STATE = STATE_ADANA }
+		hmps_tur_claims_egy_state = { STATE = STATE_ALEPPO } #HMPS: fallback target once Adana is no longer Egyptian
+	}
+}
+
+# Scope: state. True for the five Syrian states (Adana is not one of them)
+hmps_is_syrian_state = {
+	OR = {
+		state_region = s:STATE_SYRIA
+		state_region = s:STATE_ALEPPO
+		state_region = s:STATE_LEBANON
+		state_region = s:STATE_PALESTINE
+		state_region = s:STATE_TRANSJORDAN
+	}
+}
+
+# True if Egypt owns a Syrian state that the Ottomans claim
+hmps_egy_has_tur_claims_to_revoke = {
+	exists = c:EGY
+	exists = c:TUR
+	c:EGY ?= {
+		any_scope_state = {
+			has_claim_by = c:TUR
+			hmps_is_syrian_state = yes
+		}
+	}
+}
+
+# True if Circassia still owns Kuban or the North Caucasus, the two states Russia's escalation targets
+hmps_rus_has_circassian_target = {
+	OR = {
+		exists = s:STATE_KUBAN.region_state:CIR
+		exists = s:STATE_NORTH_CAUCASUS.region_state:CIR
+	}
+}
+
+# True if Russia still owns the Kuban state that Circassia claims
+hmps_cir_has_russian_target = {
+	exists = s:STATE_KUBAN.region_state:RUS
+	s:STATE_KUBAN.region_state:RUS ?= {
+		has_claim_by = c:CIR
+	}
+}

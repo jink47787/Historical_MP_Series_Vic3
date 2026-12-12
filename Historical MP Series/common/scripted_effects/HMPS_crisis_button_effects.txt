@@ -1,0 +1,463 @@
+#HMPS: effects behind the Oriental Crisis / Caucasus crisis buttons (HMPS_crisis_buttons.txt).
+#HMPS: The great powers need an interest in the region BEFORE the play starts to take part in it, so every button grants involvement first, then ends the truce, then creates the play.
+
+##########################################################
+# Involvement
+##########################################################
+
+# Same involvement the Egyptian Crisis event (egyptian_crisis_events.4) offers the European great powers, granted up front.
+hmps_oriental_crisis_involvement_effect = {
+	every_country_in_europe = {
+		limit = {
+			country_rank = rank_value:great_power
+			NOR = {
+				c:TUR ?= this
+				c:EGY ?= this
+				has_war_with = c:TUR
+				has_war_with = c:EGY
+			}
+		}
+		add_involvement = {
+			strategic_region = sr:region_near_east
+			value = 2500
+		}
+	}
+}
+
+# Same involvement hmps_circassian_crisis.1 offers every other great power, granted up front.
+hmps_circassian_crisis_involvement_effect = {
+	every_country = {
+		limit = {
+			country_rank = rank_value:great_power
+			NOR = {
+				c:RUS ?= this
+				c:CIR ?= this
+				has_war_with = c:RUS
+				has_war_with = c:CIR
+			}
+		}
+		add_involvement = {
+			strategic_region = sr:region_russia
+			value = 2500
+		}
+	}
+}
+
+# Sends the Circassian Crisis event to every other great power, once per game (the on_diplomatic_play_started hook uses the same global variable).
+hmps_fire_circassian_crisis_event_effect = {
+	if = {
+		limit = {
+			NOT = { has_global_variable = hmps_circassian_crisis }
+		}
+		set_global_variable = hmps_circassian_crisis
+		every_country = {
+			limit = {
+				country_rank = rank_value:great_power
+				NOR = {
+					c:RUS ?= this
+					c:CIR ?= this
+					has_war_with = c:RUS
+					has_war_with = c:CIR
+				}
+			}
+			trigger_event = { id = hmps_circassian_crisis.1 }
+		}
+	}
+}
+
+# Same as above for the Circassian-initiated version: hmps_circassian_crisis.2 describes a mass uprising that Russia retaliates against.
+hmps_fire_circassian_uprising_event_effect = {
+	if = {
+		limit = {
+			NOT = { has_global_variable = hmps_circassian_crisis }
+		}
+		set_global_variable = hmps_circassian_crisis
+		every_country = {
+			limit = {
+				country_rank = rank_value:great_power
+				NOR = {
+					c:RUS ?= this
+					c:CIR ?= this
+					has_war_with = c:RUS
+					has_war_with = c:CIR
+				}
+			}
+			trigger_event = { id = hmps_circassian_crisis.2 }
+		}
+	}
+}
+
+##########################################################
+# Normal war goal cost
+##########################################################
+
+# Charges ROOT the maneuvers and infamy a normal war goal on $STATE$ would cost (formulas of the return_state / conquer_state war goals).
+# Scope: diplomatic play. $TARGET$ = target country, $CLAIM_SCOPE$ = infamy_assumes_claim (return state) or infamy_ignores_claim (conquer state).
+hmps_charge_wargoal_cost_effect = {
+	add_maneuvers = {
+		target = ROOT
+		value = {
+			value = $STATE$.state_population
+			divide = define:NDiplomacy|SWAY_OFFER_WARGOAL_MANEUVERS_COST_POPULATION_SCALING_FACTOR
+			multiply = define:NDiplomacy|SWAY_OFFER_WARGOAL_MANEUVERS_COST_POPULATION_SCALING_MULTIPLIER
+			max = define:NDiplomacy|SWAY_OFFER_WARGOAL_MANEUVERS_COST_POPULATION_SCALING_MULTIPLIER_MAX_PER_STATE
+			multiply = -10
+		}
+	}
+	ROOT = {
+		create_incident = {
+			country = ROOT
+			value = {
+				value = 0
+				$STATE$ = {
+					save_temporary_scope_as = $CLAIM_SCOPE$
+					add = state_infamy_value
+				}
+				multiply = {
+					value = 1
+					if = {
+						limit = {
+							$TARGET$ = {
+								is_subject_of = ROOT
+								liberty_desire < define:NDiplomacy|WAR_GOAL_INFAMY_LOW_LIBERTY_DESIRE_THRESHOLD
+							}
+						}
+						multiply = define:NDiplomacy|WAR_GOAL_INFAMY_LOW_LIBERTY_DESIRE_SUBJECT_MULT
+					}
+				}
+			}
+		}
+	}
+}
+
+##########################################################
+# Ottomans: Oriental Crisis
+##########################################################
+
+# Scope: Ottoman Empire. Starts the play on $STATE$.
+hmps_tur_create_oriental_play_effect = {
+	create_diplomatic_play = {
+		type = dp_hmps_return_state
+		target_state = s:$STATE$.region_state:EGY
+	}
+}
+
+# Scope: diplomatic play (Ottomans vs Egypt). Charges the normal cost of the return state goal on $STATE$ that the play was created with (adding it again here doubled it).
+hmps_tur_oriental_goal_step_effect = {
+	if = {
+		limit = {
+			exists = s:$STATE$.region_state:EGY
+			s:$STATE$.region_state:EGY ?= {
+				is_target_of_wargoal = c:TUR
+			}
+		}
+		hmps_charge_wargoal_cost_effect = {
+			STATE = s:$STATE$.region_state:EGY
+			TARGET = c:EGY
+			CLAIM_SCOPE = infamy_assumes_claim
+		}
+	}
+}
+
+# Scope: Ottoman Empire. Involvement first, then the truce goes, then the play with a single primary Return State goal on Adana (Aleppo if Adana is no longer Egyptian), then the Egyptian Crisis event.
+hmps_ottoman_oriental_crisis_effect = {
+	hmps_oriental_crisis_involvement_effect = yes
+	set_global_variable = hmps_oriental_crisis_pressed #HMPS: blocks both countries' buttons
+	end_truce = c:EGY
+	if = {
+		limit = { hmps_tur_claims_egy_state = { STATE = STATE_ADANA } }
+		hmps_tur_create_oriental_play_effect = { STATE = STATE_ADANA }
+	}
+	else = { #HMPS: Adana is no longer Egyptian, so the demand shifts to Aleppo
+		hmps_tur_create_oriental_play_effect = { STATE = STATE_ALEPPO }
+	}
+	random_diplomatic_play = {
+		limit = {
+			initiator = c:TUR
+			target = c:EGY
+		}
+		save_scope_as = egyptian_crisis_scope
+		hmps_tur_oriental_goal_step_effect = { STATE = STATE_ADANA }
+		if = {
+			limit = { NOT = { hmps_tur_claims_egy_state = { STATE = STATE_ADANA } } }
+			hmps_tur_oriental_goal_step_effect = { STATE = STATE_ALEPPO }
+		}
+		c:EGY ?= { #HMPS: Egypt gets its own primary Revoke Claim goals as the defender, free, as Russia's goals are added against Circassia
+			every_scope_state = {
+				limit = {
+					has_claim_by = c:TUR
+					hmps_is_syrian_state = yes
+					NOT = { is_target_of_wargoal = c:EGY }
+					NOT = { is_target_of_wargoal = c:TUR }
+					NOT = { AND = { state_region = s:STATE_ALEPPO NOT = { hmps_tur_claims_egy_state = { STATE = STATE_ADANA } } } } #HMPS: Aleppo is the Ottoman target when Adana is no longer Egyptian
+				}
+				save_temporary_scope_as = hmps_defender_revoke_state
+				scope:egyptian_crisis_scope = {
+					add_war_goal = {
+						holder = c:EGY
+						type = revoke_claim
+						target_state = scope:hmps_defender_revoke_state
+						target_country = c:TUR
+						primary_demand = yes
+					}
+				}
+			}
+		}
+		ROOT = {
+			trigger_event = { id = egyptian_crisis_events.1 popup = yes }
+		}
+	}
+}
+
+##########################################################
+# Egypt: Consolidate Syria
+##########################################################
+
+# Scope: Egypt. Revoke Claim goals cost their normal maneuvers (no infamy): a primary revoke claim goal for every Syrian state Egypt holds that the Ottomans claim.
+hmps_egypt_consolidate_syria_effect = {
+	hmps_oriental_crisis_involvement_effect = yes
+	set_global_variable = hmps_oriental_crisis_pressed #HMPS: blocks both countries' buttons
+	end_truce = c:TUR
+	random_scope_state = {
+		limit = {
+			has_claim_by = c:TUR
+			hmps_is_syrian_state = yes
+		}
+		save_scope_as = hmps_revoke_first_state
+		set_variable = hmps_revoke_first_flag #HMPS: marks the state the play was created with, so the loop below does not add its goal a second time
+		ROOT = {
+			create_diplomatic_play = {
+				type = dp_hmps_revoke_claim
+				target_country = c:TUR
+				target_state = scope:hmps_revoke_first_state
+			}
+		}
+	}
+	random_diplomatic_play = {
+		limit = {
+			initiator = c:EGY
+			target = c:TUR
+		}
+		save_scope_as = hmps_consolidate_play
+		save_scope_as = egyptian_crisis_scope #HMPS: the Ottomans get the same event (.1) whoever attacks; it reads this scope for the +100/+150 maneuvers
+		c:TUR ?= {
+			trigger_event = { id = egyptian_crisis_events.1 popup = yes }
+		}
+		ROOT = {
+			every_scope_state = {
+				limit = {
+					has_claim_by = c:TUR
+					hmps_is_syrian_state = yes
+					NOT = { is_target_of_wargoal = c:EGY }
+					NOT = { has_variable = hmps_revoke_first_flag }
+				}
+				save_temporary_scope_as = hmps_revoke_state
+				scope:hmps_consolidate_play = {
+					add_war_goal = {
+						holder = c:EGY
+						type = revoke_claim
+						target_state = scope:hmps_revoke_state
+						target_country = c:TUR
+						primary_demand = yes
+					}
+				}
+			}
+			every_scope_state = {
+				limit = { has_variable = hmps_revoke_first_flag }
+				remove_variable = hmps_revoke_first_flag
+			}
+		}
+	}
+	every_country_in_europe = { #HMPS: tell the European great powers, as the Ottoman button does through the vanilla event
+		limit = {
+			country_rank = rank_value:great_power
+			NOR = {
+				has_interest_marker_in_region = sr:region_arabia
+				c:EGY ?= this
+				c:TUR ?= this
+				has_war_with = c:TUR
+				has_war_with = c:EGY
+			}
+		}
+		trigger_event = { id = egyptian_crisis_events.5 }
+	}
+}
+
+##########################################################
+# Russia: escalate the Caucasian War against Circassia
+##########################################################
+
+# Scope: Russia. Starts the play on $STATE$ with $TYPE$ (dp_hmps_return_state if Russia claims it, otherwise dp_hmps_conquer_state).
+hmps_rus_create_circassia_play_effect = {
+	create_diplomatic_play = {
+		type = $TYPE$
+		target_state = s:$STATE$.region_state:CIR
+	}
+}
+
+# Scope: diplomatic play (Russia vs Circassia). Adds a primary goal for $STATE$ (return state if claimed, otherwise conquer state) if not yet targeted, then charges its normal cost.
+hmps_rus_circassia_goal_step_effect = {
+	if = {
+		limit = {
+			exists = s:$STATE$.region_state:CIR
+			s:$STATE$.region_state:CIR ?= {
+				NOT = { is_target_of_wargoal = c:RUS }
+			}
+		}
+		if = {
+			limit = {
+				s:$STATE$.region_state:CIR ?= { has_claim_by = c:RUS }
+			}
+			add_war_goal = {
+				holder = c:RUS
+				type = return_state
+				target_state = s:$STATE$.region_state:CIR
+				target_country = c:CIR
+				primary_demand = yes
+			}
+		}
+		else = {
+			add_war_goal = {
+				holder = c:RUS
+				type = conquer_state
+				target_state = s:$STATE$.region_state:CIR
+				target_country = c:CIR
+				primary_demand = yes
+			}
+		}
+	}
+	if = {
+		limit = {
+			exists = s:$STATE$.region_state:CIR
+			s:$STATE$.region_state:CIR ?= {
+				is_target_of_wargoal = c:RUS
+			}
+		}
+		if = {
+			limit = {
+				s:$STATE$.region_state:CIR ?= { has_claim_by = c:RUS }
+			}
+			hmps_charge_wargoal_cost_effect = {
+				STATE = s:$STATE$.region_state:CIR
+				TARGET = c:CIR
+				CLAIM_SCOPE = infamy_assumes_claim
+			}
+		}
+		else = {
+			hmps_charge_wargoal_cost_effect = {
+				STATE = s:$STATE$.region_state:CIR
+				TARGET = c:CIR
+				CLAIM_SCOPE = infamy_ignores_claim
+			}
+		}
+	}
+}
+
+# Scope: Russia. Involvement first, then the truce goes, then the play (conquer the Circassian part of Kuban, return the Circassian part of the North Caucasus), then the Circassian Crisis event.
+hmps_russia_escalate_circassia_effect = {
+	hmps_circassian_crisis_involvement_effect = yes
+	set_global_variable = hmps_caucasian_crisis_pressed #HMPS: blocks both countries' buttons
+	end_truce = c:CIR
+	if = {
+		limit = {
+			exists = s:STATE_KUBAN.region_state:CIR
+			s:STATE_KUBAN.region_state:CIR ?= { has_claim_by = c:RUS }
+		}
+		hmps_rus_create_circassia_play_effect = { STATE = STATE_KUBAN TYPE = dp_hmps_return_state }
+	}
+	else_if = {
+		limit = {
+			exists = s:STATE_KUBAN.region_state:CIR
+		}
+		hmps_rus_create_circassia_play_effect = { STATE = STATE_KUBAN TYPE = dp_hmps_conquer_state }
+	}
+	else_if = {
+		limit = {
+			exists = s:STATE_NORTH_CAUCASUS.region_state:CIR
+			s:STATE_NORTH_CAUCASUS.region_state:CIR ?= { has_claim_by = c:RUS }
+		}
+		hmps_rus_create_circassia_play_effect = { STATE = STATE_NORTH_CAUCASUS TYPE = dp_hmps_return_state }
+	}
+	else = {
+		hmps_rus_create_circassia_play_effect = { STATE = STATE_NORTH_CAUCASUS TYPE = dp_hmps_conquer_state }
+	}
+	random_diplomatic_play = {
+		limit = {
+			initiator = c:RUS
+			target = c:CIR
+		}
+		hmps_rus_circassia_goal_step_effect = { STATE = STATE_KUBAN }
+		hmps_rus_circassia_goal_step_effect = { STATE = STATE_NORTH_CAUCASUS }
+	}
+	hmps_fire_circassian_crisis_event_effect = yes
+}
+
+# Scope: diplomatic play (Circassia vs Russia). Adds Russia's own primary goal for $STATE$ as the defender (return state if claimed, otherwise conquer state). Free: the defender pays nothing.
+hmps_rus_defender_goal_step_effect = {
+	if = {
+		limit = {
+			exists = s:$STATE$.region_state:CIR
+			s:$STATE$.region_state:CIR ?= {
+				NOT = { is_target_of_wargoal = c:RUS }
+			}
+		}
+		if = {
+			limit = {
+				s:$STATE$.region_state:CIR ?= { has_claim_by = c:RUS }
+			}
+			add_war_goal = {
+				holder = c:RUS
+				type = return_state
+				target_state = s:$STATE$.region_state:CIR
+				target_country = c:CIR
+				primary_demand = yes
+			}
+		}
+		else = {
+			add_war_goal = {
+				holder = c:RUS
+				type = conquer_state
+				target_state = s:$STATE$.region_state:CIR
+				target_country = c:CIR
+				primary_demand = yes
+			}
+		}
+	}
+}
+
+##########################################################
+# Circassia: Strike at the Russians
+##########################################################
+
+# Scope: Circassia. Revoke Claim goals cost their normal maneuvers (no infamy): return state Kuban, and revoke Russia's claim on the Circassian part of the North Caucasus. Russia gets its escalation goals as the defender, and the uprising event fires.
+hmps_circassia_strike_russians_effect = {
+	hmps_circassian_crisis_involvement_effect = yes
+	set_global_variable = hmps_caucasian_crisis_pressed #HMPS: blocks both countries' buttons
+	end_truce = c:RUS
+	create_diplomatic_play = {
+		type = dp_hmps_return_state
+		target_state = s:STATE_KUBAN.region_state:RUS
+	}
+	random_diplomatic_play = {
+		limit = {
+			initiator = c:CIR
+			target = c:RUS
+		}
+		if = {
+			limit = {
+				exists = s:STATE_NORTH_CAUCASUS.region_state:CIR
+				s:STATE_NORTH_CAUCASUS.region_state:CIR ?= { has_claim_by = c:RUS }
+			}
+			add_war_goal = {
+				holder = c:CIR
+				type = revoke_claim
+				target_state = s:STATE_NORTH_CAUCASUS.region_state:CIR
+				target_country = c:RUS
+				primary_demand = yes #HMPS: primary, like the Return State goal on Kuban
+			}
+		}
+		hmps_rus_defender_goal_step_effect = { STATE = STATE_KUBAN } #HMPS: Russia gets the same primary goals as when it escalates, as the defender
+		hmps_rus_defender_goal_step_effect = { STATE = STATE_NORTH_CAUCASUS }
+	}
+	hmps_fire_circassian_uprising_event_effect = yes
+}

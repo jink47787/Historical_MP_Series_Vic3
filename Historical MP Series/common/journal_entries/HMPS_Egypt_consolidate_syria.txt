@@ -1,0 +1,80 @@
+#HMPS: Egypt's side of the Oriental Crisis. Added to Egypt at game start (HMPS_global.txt). The button starts a play against the Ottomans to revoke their claims on every Egyptian state outside Adana.
+je_hmps_consolidate_syria = {
+	icon = "gfx/interface/icons/event_icons/egypt_breakup.dds"
+
+	group = je_group_foreign_affairs
+
+	activation_description = {
+		always = yes
+	}
+
+	scripted_button = hmps_egypt_consolidate_syria_button
+
+	# The Ottomans no longer claim any of the Syrian states Egypt holds
+	outcome = {
+		header = je_standard_completion_header
+		effect_header = je_standard_on_completion_header
+		color = "gold_positive"
+		conclusion_desc = je_standard_completion_conclusion_desc
+		trigger = {
+			custom_tooltip = {
+				text = hmps_consolidate_syria_claims_revoked_tt
+				NOT = {
+					any_scope_state = {
+						has_claim_by = c:TUR
+						OR = { #HMPS: only the Syrian states count (Adana and the rest don't)
+							state_region = s:STATE_SYRIA
+							state_region = s:STATE_ALEPPO
+							state_region = s:STATE_LEBANON
+							state_region = s:STATE_PALESTINE
+							state_region = s:STATE_TRANSJORDAN
+						}
+					}
+				}
+				AND = { #HMPS: Egypt must hold all five Syrian states
+					exists = s:STATE_SYRIA.region_state:EGY
+					exists = s:STATE_ALEPPO.region_state:EGY
+					exists = s:STATE_LEBANON.region_state:EGY
+					exists = s:STATE_PALESTINE.region_state:EGY
+					exists = s:STATE_TRANSJORDAN.region_state:EGY
+				}
+			}
+		}
+		effect = {
+			set_variable = hmps_egypt_consolidated_syria
+		}
+	}
+
+	# Egypt no longer holds any Syrian state
+	outcome = {
+		header = je_standard_failure_header
+		effect_header = je_standard_on_failure_header
+		color = "blue_negative"
+		conclusion_desc = je_standard_failure_conclusion_desc
+		trigger = {
+			custom_tooltip = {
+				text = hmps_consolidate_syria_lost_tt
+				NOT = {
+					any_scope_state = {
+						OR = {
+							state_region = s:STATE_SYRIA
+							state_region = s:STATE_ALEPPO
+							state_region = s:STATE_LEBANON
+							state_region = s:STATE_PALESTINE
+							state_region = s:STATE_TRANSJORDAN
+						}
+					}
+				}
+			}
+		}
+		effect = {
+			set_variable = hmps_egypt_lost_syria
+		}
+	}
+
+	transferable = no
+
+	weight = 5000
+	should_be_pinned_by_default_involved = yes
+	should_be_pinned_by_default_uninvolved_or_context = yes #HMPS: pinned at the top right for Egypt
+}

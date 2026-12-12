@@ -1,0 +1,187 @@
+#HMPS: Oriental Crisis and Caucasus crisis buttons. Each one grants the great powers involvement first (they cannot join a play over a region they have no interest in when it starts),
+#HMPS: then ends the truce, then starts the play. The effects live in HMPS_crisis_button_effects.txt.
+
+# Ottomans, on je_sick_man_syria. A player can press it only in July 1839; the AI presses it in October 1839 if it is at peace.
+hmps_ottoman_oriental_crisis_button = {
+	name = "hmps_ottoman_oriental_crisis_button"
+	desc = "hmps_ottoman_oriental_crisis_button_desc"
+
+	visible = {
+		c:TUR ?= this
+		NOT = { has_variable = hmps_oriental_crisis_started }
+		NOT = { has_global_variable = hmps_oriental_crisis_pressed } #HMPS: one press per crisis, shared by the Ottoman and Egyptian buttons
+	}
+
+	possible = {
+		custom_tooltip = {
+			text = hmps_oriental_crisis_july_1839_tt
+			trigger_if = {
+				limit = { is_ai = yes }
+				game_date >= 1839.10.1 #HMPS: the AI opens the crisis from October 1839 on, and only while at peace
+				is_at_war = no
+			}
+			trigger_else = {
+				game_date >= 1839.7.1 #HMPS: July 1839 or later for players
+			}
+		}
+		custom_tooltip = {
+			text = hmps_oriental_crisis_egypt_exists_tt
+			exists = c:EGY
+		}
+		custom_tooltip = {
+			text = hmps_oriental_crisis_no_play_tt
+			trigger_if = {
+				limit = { exists = c:EGY }
+				NOT = { has_war_with = c:EGY }
+				NOT = {
+					c:EGY ?= { is_diplomatic_play_enemy_of = ROOT }
+				}
+			}
+		}
+		custom_tooltip = {
+			text = hmps_oriental_crisis_claimed_state_tt
+			hmps_tur_has_oriental_crisis_target = yes
+		}
+	}
+
+	effect = {
+		set_variable = hmps_oriental_crisis_started
+		custom_tooltip = hmps_oriental_crisis_button_effect_tt
+		hidden_effect = {
+			hmps_ottoman_oriental_crisis_effect = yes
+		}
+	}
+
+	ai_chance = {
+		value = 100
+	}
+}
+
+# Egypt, on je_hmps_consolidate_syria. No infamy and no maneuvers.
+hmps_egypt_consolidate_syria_button = {
+	name = "hmps_egypt_consolidate_syria_button"
+	desc = "hmps_egypt_consolidate_syria_button_desc"
+
+	visible = {
+		c:EGY ?= this
+		NOT = { has_global_variable = hmps_oriental_crisis_pressed } #HMPS: one press per crisis, shared by the Ottoman and Egyptian buttons
+	}
+
+	possible = {
+		custom_tooltip = { #HMPS: blocked until July 1839, like the Ottoman button
+			text = hmps_consolidate_syria_date_tt
+			game_date >= 1839.7.1
+		}
+		custom_tooltip = {
+			text = hmps_consolidate_syria_claims_tt
+			hmps_egy_has_tur_claims_to_revoke = yes
+		}
+		custom_tooltip = {
+			text = hmps_consolidate_syria_no_play_tt
+			trigger_if = {
+				limit = { exists = c:TUR }
+				NOT = { has_war_with = c:TUR }
+				NOT = {
+					c:TUR ?= { is_diplomatic_play_enemy_of = ROOT }
+				}
+			}
+		}
+	}
+
+	effect = {
+		custom_tooltip = hmps_consolidate_syria_button_effect_tt
+		hidden_effect = {
+			hmps_egypt_consolidate_syria_effect = yes
+		}
+	}
+
+	ai_chance = {
+		value = 0
+	}
+}
+
+# Russia, on je_caucasian_war. Replaces the vanilla button: it can be pressed at any time until 1900, with the vanilla rank and technology requirements (Great Power, Rifling, Logistics).
+REPLACE:russia_escalate_caucasian_war = {
+	name = "russia_escalate_caucasian_war"
+	desc = "russia_escalate_caucasian_war_desc"
+
+	visible = {
+		c:RUS ?= this
+		is_subject = no
+		exists = c:CIR
+		game_date < 1900.1.1
+		NOT = { has_global_variable = hmps_caucasian_crisis_pressed } #HMPS: one press per crisis, shared by the Russian and Circassian buttons
+	}
+
+	possible = {
+		custom_tooltip = {
+			text = hmps_russia_escalate_target_tt
+			hmps_rus_has_circassian_target = yes
+		}
+		custom_tooltip = {
+			text = hmps_russia_escalate_no_play_tt
+			trigger_if = {
+				limit = { exists = c:CIR }
+				NOT = { has_war_with = c:CIR }
+				NOT = {
+					c:CIR ?= { is_diplomatic_play_enemy_of = ROOT }
+				}
+			}
+		}
+		country_rank >= rank_value:great_power #HMPS: vanilla requirements apply to players as well as the AI
+		has_technology_researched = rifling
+		has_technology_researched = logistics
+	}
+
+	effect = {
+		set_variable = escalated_caucasian_war
+		custom_tooltip = hmps_russia_escalate_effect_tt
+		hidden_effect = {
+			hmps_russia_escalate_circassia_effect = yes
+		}
+	}
+
+	ai_chance = {
+		value = 15
+	}
+}
+
+# Circassia, on je_caucasian_war. Never pressed by the AI. No infamy and no maneuvers.
+hmps_circassia_strike_russians_button = {
+	name = "hmps_circassia_strike_russians_button"
+	desc = "hmps_circassia_strike_russians_button_desc"
+
+	visible = {
+		c:CIR ?= this
+		exists = c:RUS
+		NOT = { has_global_variable = hmps_caucasian_crisis_pressed } #HMPS: one press per crisis, shared by the Russian and Circassian buttons
+	}
+
+	possible = {
+		custom_tooltip = {
+			text = hmps_circassia_strike_target_tt
+			hmps_cir_has_russian_target = yes
+		}
+		custom_tooltip = {
+			text = hmps_circassia_strike_no_play_tt
+			trigger_if = {
+				limit = { exists = c:RUS }
+				NOT = { has_war_with = c:RUS }
+				NOT = {
+					c:RUS ?= { is_diplomatic_play_enemy_of = ROOT }
+				}
+			}
+		}
+	}
+
+	effect = {
+		custom_tooltip = hmps_circassia_strike_effect_tt
+		hidden_effect = {
+			hmps_circassia_strike_russians_effect = yes
+		}
+	}
+
+	ai_chance = {
+		value = 0
+	}
+}
