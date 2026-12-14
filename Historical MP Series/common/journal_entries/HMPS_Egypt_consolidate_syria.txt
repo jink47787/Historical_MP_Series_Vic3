@@ -10,7 +10,7 @@ je_hmps_consolidate_syria = {
 
 	scripted_button = hmps_egypt_consolidate_syria_button
 
-	# The Ottomans no longer claim any of the Syrian states Egypt holds
+	# The Ottoman Tanzimat ends without Reclaim Syria having been completed
 	outcome = {
 		header = je_standard_completion_header
 		effect_header = je_standard_on_completion_header
@@ -18,25 +18,13 @@ je_hmps_consolidate_syria = {
 		conclusion_desc = je_standard_completion_conclusion_desc
 		trigger = {
 			custom_tooltip = {
-				text = hmps_consolidate_syria_claims_revoked_tt
-				NOT = {
-					any_scope_state = {
-						has_claim_by = c:TUR
-						OR = { #HMPS: only the Syrian states count (Adana and the rest don't)
-							state_region = s:STATE_SYRIA
-							state_region = s:STATE_ALEPPO
-							state_region = s:STATE_LEBANON
-							state_region = s:STATE_PALESTINE
-							state_region = s:STATE_TRANSJORDAN
-						}
+				text = hmps_consolidate_syria_tur_failed_tt
+				OR = {
+					NOT = { exists = c:TUR }
+					c:TUR ?= {
+						has_variable = sick_man_complete #HMPS: set when the Tanzimat ends, which closes Reclaim Syria
+						NOT = { has_variable = completed_tanzimat_syria }
 					}
-				}
-				AND = { #HMPS: Egypt must hold all five Syrian states
-					exists = s:STATE_SYRIA.region_state:EGY
-					exists = s:STATE_ALEPPO.region_state:EGY
-					exists = s:STATE_LEBANON.region_state:EGY
-					exists = s:STATE_PALESTINE.region_state:EGY
-					exists = s:STATE_TRANSJORDAN.region_state:EGY
 				}
 			}
 		}
@@ -45,7 +33,7 @@ je_hmps_consolidate_syria = {
 		}
 	}
 
-	# Egypt no longer holds any Syrian state
+	# The Ottomans complete Reclaim Syria
 	outcome = {
 		header = je_standard_failure_header
 		effect_header = je_standard_on_failure_header
@@ -53,24 +41,67 @@ je_hmps_consolidate_syria = {
 		conclusion_desc = je_standard_failure_conclusion_desc
 		trigger = {
 			custom_tooltip = {
-				text = hmps_consolidate_syria_lost_tt
-				NOT = {
-					any_scope_state = {
-						OR = {
-							state_region = s:STATE_SYRIA
-							state_region = s:STATE_ALEPPO
-							state_region = s:STATE_LEBANON
-							state_region = s:STATE_PALESTINE
-							state_region = s:STATE_TRANSJORDAN
-						}
-					}
-				}
+				text = hmps_consolidate_syria_tur_completed_tt
+				c:TUR ?= { has_variable = completed_tanzimat_syria }
 			}
 		}
 		effect = {
 			set_variable = hmps_egypt_lost_syria
 		}
 	}
+
+	#HMPS: how far the Ottomans are with Reclaim Syria: one point for each of its states they own outright. Display only, it decides no outcome.
+	current_value = {
+		value = 0
+		if = {
+			limit = { c:TUR ?= { owns_entire_state_region_uncontested = STATE_ALEPPO } }
+			add = {
+				desc = "hmps_tur_holds_aleppo"
+				value = 1
+			}
+		}
+		if = {
+			limit = { c:TUR ?= { owns_entire_state_region_uncontested = STATE_SYRIA } }
+			add = {
+				desc = "hmps_tur_holds_syria"
+				value = 1
+			}
+		}
+		if = {
+			limit = { c:TUR ?= { owns_entire_state_region_uncontested = STATE_LEBANON } }
+			add = {
+				desc = "hmps_tur_holds_lebanon"
+				value = 1
+			}
+		}
+		if = {
+			limit = { c:TUR ?= { owns_entire_state_region_uncontested = STATE_PALESTINE } }
+			add = {
+				desc = "hmps_tur_holds_palestine"
+				value = 1
+			}
+		}
+		if = {
+			limit = { c:TUR ?= { owns_entire_state_region_uncontested = STATE_TRANSJORDAN } }
+			add = {
+				desc = "hmps_tur_holds_transjordan"
+				value = 1
+			}
+		}
+		if = {
+			limit = { c:TUR ?= { owns_entire_state_region_uncontested = STATE_ADANA } }
+			add = {
+				desc = "hmps_tur_holds_adana"
+				value = 1
+			}
+		}
+	}
+
+	goal_add_value = {
+		add = 6
+	}
+
+	progressbar = yes
 
 	transferable = no
 

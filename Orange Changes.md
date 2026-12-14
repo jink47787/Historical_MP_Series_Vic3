@@ -11,7 +11,7 @@ Changes by Orange, kept apart from `Changelog.md` so they can be merged in later
   3. starts a play against Egypt with a single primary Return State goal for Adana, or for Aleppo if Egypt no longer owns Adana (only if the state is Egyptian and still claimed), charged the normal maneuvers and infamy,
   4. adds Egypt's own primary Revoke Claim goals on the Syrian states the Ottomans claim, as the defender (free),
   5. fires the Egyptian Crisis event.
-- **Egypt: new "Consolidate Syria" journal entry**, pinned at the top right from game start. Its button works from January 1839 and starts a play against the Ottomans with a primary Revoke Claim goal for every Syrian state Egypt holds that they claim, at no infamy (the Revoke Claim goals cost their normal maneuvers). It also ends the truce, gives the Great Powers the same Near East involvement and sends the European Great Powers a new event (`egyptian_crisis_events.5`, written for an Egyptian move on Syria) and sends the Ottomans the vanilla Reasserting Our Authority event (`egyptian_crisis_events.1`), the same one they get when they attack,. The AI never presses it. The entry completes when the Ottomans claim none of those Syrian states.
+- **Egypt: new "Consolidate Syria" journal entry**, pinned at the top right from game start. Its button works from January 1839 and starts a play against the Ottomans with a primary Revoke Claim goal for every Syrian state Egypt holds that they claim, at no infamy (the Revoke Claim goals cost their normal maneuvers). It also ends the truce, gives the Great Powers the same Near East involvement and sends the European Great Powers a new event (`egyptian_crisis_events.5`, written for an Egyptian move on Syria) and sends the Ottomans the vanilla Reasserting Our Authority event (`egyptian_crisis_events.1`), the same one they get when they attack,. The AI never presses it. The entry completes if the Ottoman Tanzimat ends without them completing Reclaim Syria (or the Ottomans cease to exist), and fails if they complete it.
 
 ## Caucasian War (Russia, Circassia)
 
@@ -44,9 +44,12 @@ Edited: `common/history/global/HMPS_global.txt`, `common/on_actions/00_code_on_a
 
 - Each crisis can be started by a button only once. The Ottoman and Egyptian buttons share one global flag (`hmps_oriental_crisis_pressed`), and the Russian and Circassian buttons share another (`hmps_caucasian_crisis_pressed`). Once either country presses its button, both buttons disappear. Russia's escalate button was previously repeatable until 1900, and that is now once only.
 - The Caucasus involvement (both buttons) also goes to the Ottoman Empire when it is not a Great Power. It is not sent the Circassian Crisis event in that case.
-- The French Military Mission to Egypt treaty (France-Egypt, vanilla start) is removed. This uses a mod copy of vanilla's `common/history/treaties/00_historical_treaties.txt` without that treaty, so vanilla changes to that file do not carry over.
 
 ## Ottomans
 
 - The Sick Man of Europe modifier now cuts subject payments by 90% (was 80%), in `z_HMPS_content_3_modifiers.txt`.
 - The same modifier now adds +0.05 weekly liberty desire to all of the country's subjects. Completing the Reclaim Egypt entry cancels that part (through the `hmps_sick_man_subjects_pacified` modifier).
+- Egypt starts with a one-level, government-owned Artillery Foundry in Lower Egypt (`common/history/buildings/HMPS_buildings.txt`).
+- Treaties at game start (mod copy of vanilla's `common/history/treaties/00_historical_treaties.txt`, so vanilla changes to that file do not carry over): the French Military Mission to Egypt and the Prussian Military Mission to Turkey are removed.
+- Two more starting treaties, both non-binding: France-Egypt and Ottoman-Egypt trade privileges, granted in both directions.
+- The France-Egypt trade treaty is named "French Mission to Egypt". A Prussia-Ottoman treaty, "Prussian Mission to the Ottoman Empire", gives trade privileges both ways, also non-binding.
