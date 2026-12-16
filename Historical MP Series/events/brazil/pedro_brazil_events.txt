@@ -209,9 +209,9 @@ pedro.3 = {
 		add_journal_entry = { type = je_pedro_brazil }
 		set_variable = {
 			name = pedropoints
-			value = 5
+			value = 6 #HMPS: was 5 plus add_pedropoint_effect (1), same start but the text now gives the real starting progress
 		}
-		add_pedropoint_effect = yes
+		custom_tooltip = hmps_pedro_starting_points_tt
 	}
 }
 
@@ -437,8 +437,34 @@ pedro.7 = {
 	placement = ROOT
 
 	title = pedro.7.t
-	desc = pedro.7.d
-	flavor = pedro.7.f
+	desc = { #HMPS: own text if won early with a full progress bar, while Pedro still reigns
+		first_valid = {
+			triggered_desc = {
+				desc = hmps_pedro.7.d
+				trigger = {
+					ruler ?= { has_variable = is_pedro }
+				}
+			}
+			triggered_desc = {
+				desc = pedro.7.d
+				trigger = { always = yes }
+			}
+		}
+	}
+	flavor = { #HMPS: own text if won early with a full progress bar, while Pedro still reigns
+		first_valid = {
+			triggered_desc = {
+				desc = hmps_pedro.7.f
+				trigger = {
+					ruler ?= { has_variable = is_pedro }
+				}
+			}
+			triggered_desc = {
+				desc = pedro.7.f
+				trigger = { always = yes }
+			}
+		}
+	}
 
 	gui_window = event_window_1char_tabloid
 
@@ -472,7 +498,16 @@ pedro.7 = {
 	}
 
 	option = {
-		name = pedro.7.a
+		name = { #HMPS
+			trigger = { ruler ?= { has_variable = is_pedro } }
+			text = hmps_pedro.7.a
+		}
+		name = {
+			trigger = {
+				NOT = { ruler ?= { has_variable = is_pedro } }
+			}
+			text = pedro.7.a
+		}
 		default_option = yes
 		custom_tooltip = pedro_je_royalists_more_common_tt
 		# HMPS: Originally this makes it easy to get multiculturalism. Now it automatically sets you to cultural exclusion and converts all african pops to afro-brazilian
@@ -521,7 +556,32 @@ pedro.7 = {
 				}
 				has_interest_marker_in_region = sr:region_brazil
 			}
-			post_notification = brz_isabel_accession
+			if = { #HMPS
+				limit = {
+					ROOT.ruler ?= { has_variable = is_pedro }
+				}
+				post_notification = hmps_brz_pedro_secured
+			}
+			else = {
+				post_notification = brz_isabel_accession
+			}
+		}
+		hidden_effect = { #HMPS: an early win ends Isabel's journal entry, so clear the popularity loss that only it would remove
+			if = {
+				limit = {
+					ruler ?= {
+						has_variable = is_pedro
+						has_modifier = isabel_heir_popularity
+					}
+				}
+				ruler ?= { remove_modifier = isabel_heir_popularity }
+				if = {
+					limit = {
+						heir ?= { has_modifier = isabel_heir_popularity }
+					}
+					heir ?= { remove_modifier = isabel_heir_popularity }
+				}
+			}
 		}
 		add_loyalists = {
 			value = large_radicals
@@ -1070,7 +1130,7 @@ pedro.13 = {
 		scope:pedro_scope = {
 			remove_modifier = isabel_heir_popularity
 		}
-		add_pedropoint_effect_3 = yes
+		add_pedropoint_effect = yes #HMPS: was add_pedropoint_effect_3, all gains now give 2
 	}
 }
 
