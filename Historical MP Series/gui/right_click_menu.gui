@@ -8464,20 +8464,46 @@ right_click_menu = {
 				}
 			}
 
-			right_click_menu_item = {
+			widget = { #HMPS: Give In, covered by a disabled copy while Make Protectorate is a primary demand against the player
 				visible = "[And( DiplomaticPlay.IsTarget(GetPlayer), Not( IsValid( DiplomaticPlay.SwitchSide( GetPlayer ))))]"
-				blockoverride "properties" {
-					onclick = "[PopupManager.AskConfirmation(DiplomaticPlay.Yield(GetPlayer))]"
-					tooltip = "YIELD_DIPLOMATIC_PLAY_TOOLTIP"
-					enabled = "[DiplomaticPlay.CanYield(GetPlayer)]"
+				size = { 460 44 }
+
+				right_click_menu_item = {
+					visible = "[And( DiplomaticPlay.IsTarget(GetPlayer), Not( IsValid( DiplomaticPlay.SwitchSide( GetPlayer ))))]"
+					blockoverride "properties" {
+						onclick = "[PopupManager.AskConfirmation(DiplomaticPlay.Yield(GetPlayer))]"
+						tooltip = "[SelectLocalization( GetScriptedGui('HMPS_protectorate_no_give_in').IsValid( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'initiator', DiplomaticPlay.GetInitiator.MakeScope ).End ), 'HMPS_PROTECTORATE_NO_GIVE_IN_TOOLTIP', 'YIELD_DIPLOMATIC_PLAY_TOOLTIP' )]" #HMPS: cannot give in to a Make Protectorate play
+						enabled = "[And( DiplomaticPlay.CanYield(GetPlayer), Not( GetScriptedGui('HMPS_protectorate_no_give_in').IsValid( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'initiator', DiplomaticPlay.GetInitiator.MakeScope ).End ) ) )]" #HMPS: cannot give in to a Make Protectorate play
+					}
+
+					blockoverride "texture" {
+						texture = "gfx/interface/icons/generic_icons/capitulate.dds"
+					}
+
+					blockoverride = "text" {
+						text = "DIPLO_PLAY_GIVE_IN"
+					}
 				}
 
-				blockoverride "texture" {
-					texture = "gfx/interface/icons/generic_icons/capitulate.dds"
-				}
-
-				blockoverride = "text" {
-					text = "DIPLO_PLAY_GIVE_IN"
+				flowcontainer = { #HMPS: one item per initiator primary war goal, only a protectorate goal against the player shows
+					direction = vertical
+					datamodel = "[DiplomaticPlay.GetInitiatorPrimaryWarGoals]"
+					item = {
+						right_click_menu_item = {
+							visible = "[And( GetScriptedGui('HMPS_protectorate_block_enabled').IsValid( GuiScope.SetRoot( GetPlayer.MakeScope ).End ), And( WarGoal.GetTarget.IsLocalPlayer, EqualTo_string( WarGoal.GetType.GetNameNoFormatting, Localize('war_goal_make_protectorate_type_name') ) ) )]"
+							filter_mouse = all
+							blockoverride "properties" {
+								enabled = no
+								tooltip = "HMPS_PROTECTORATE_NO_GIVE_IN_TOOLTIP"
+							}
+							blockoverride "texture" {
+								texture = "gfx/interface/icons/generic_icons/capitulate.dds"
+							}
+							blockoverride "text" {
+								text = "DIPLO_PLAY_GIVE_IN"
+							}
+						}
+					}
 				}
 			}
 
