@@ -120,9 +120,22 @@ on_monthly_pulse = {
 			set_global_variable = germany_formed
 		}
 
-		# USA gets a positive/negative modifier depending on whether their capital is in Washington DC
+		#HMPS USA gets a positive modifier while their capital is in Washington DC, with no penalty for moving it
 		c:USA ?= {
-			on_monthly_pulse_usa_capital_modifier_effect = yes
+			if = {
+				limit = {
+					capital.state_region = s:STATE_DISTRICT_OF_COLUMBIA
+					NOT = { has_modifier = usa_capital_intact }
+				}
+				add_modifier = usa_capital_intact
+			}
+			else_if = {
+				limit = {
+					NOT = { capital.state_region = s:STATE_DISTRICT_OF_COLUMBIA }
+					has_modifier = usa_capital_intact
+				}
+				remove_modifier = usa_capital_intact
+			}
 		}
 
 		### Scripted country lists
@@ -1245,6 +1258,31 @@ on_diplomatic_play_started = {
 					}
 				}
 				trigger_event = { id = hmps_circassian_crisis.1 }
+			}
+		}
+		#HMPS: Circassia attacking Russia offers the same involvement, with the event worded as a mass uprising that Russia retaliates against
+		if = {
+			limit = {
+				NOT = { has_global_variable = hmps_circassian_crisis }
+				scope:initiator = {
+					c:CIR ?= this
+				}
+				scope:target = {
+					c:RUS ?= this
+				}
+			}
+			set_global_variable = hmps_circassian_crisis
+			every_country = {
+				limit = {
+					country_rank = rank_value:great_power
+					NOR = {
+						c:RUS = this
+						c:CIR = this
+						has_war_with = c:RUS
+						has_war_with = c:CIR
+					}
+				}
+				trigger_event = { id = hmps_circassian_crisis.2 }
 			}
 		}
 		# A subject whose own overlord turns on it starts looking for the exit
