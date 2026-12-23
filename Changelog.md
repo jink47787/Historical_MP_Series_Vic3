@@ -384,9 +384,8 @@ Thanks to Yyyman for his Italy company changes.
 - The Indochina Campaign journal entry's two starting events (Indochinese and Imperialist starts) have a 10-year cooldown (was 5 years)
 
 ## Map
-- Guano deposits: in 1836 only Peru's coast is known (Ica 30 known + 20 hidden, Cajamarca 10 + 10, Lima 10, Tarapacá 10 + 10). Everything else starts hidden: Antofagasta, Baja California, Namaqualand, Haiti, Santo Domingo, Bahamas, West Indies, Puerto Rico, West Micronesia and Nauru 10 each; East Micronesia 15; Oman 5; Hawaiian Islands 10; Tahiti 10; Western Australia 10; Jamaica 5; Honduras 5; Queensland 5; Cape Colony 5; Patagonia 5; Solomon Islands 7; Fiji 6; Vanuatu 3. Total 291 levels. Worked deposits run out at 75% of the vanilla gold-field rate
+- Guano deposits: in 1836 only Peru's coast is known (Ica 30 known + 20 hidden, Cajamarca 10 + 10, Lima 10, Tarapacá 10 + 10). Everything else starts hidden: Antofagasta, Baja California, Namaqualand, Haiti, Santo Domingo, Bahamas, West Indies, Puerto Rico, West Micronesia and Nauru 10 each; East Micronesia 15; Oman 5; Hawaiian Islands 10; Tahiti 10; Western Australia 10; Jamaica 5; Honduras 5; Queensland 5; Cape Colony 5; Patagonia 5. Total 275 levels. Worked deposits run out at 75% of the vanilla gold-field rate
 - Added Malaria to eight Amazon states: Guayana, Guaviare, Pastaza, Santa Cruz, Pará, Amazonas, Acre and Mato Grosso
-- The Pacific Guano state trait is back (+25% guano mine throughput) in Cajamarca, East Micronesia, Solomon Islands, Nauru, Fiji and Vanuatu
 - Pacific islands have severe malaria again: Micronesia, Solomon Islands, Nauru, Fiji, Vanuatu, New Caledonia, Bougainville, Tahiti and Tonga
 - York Factory now starts owned by the Hudson's Bay Company instead of the Innu and Cree; in exchange, a neighbouring province goes from the Hudson's Bay Company to the Innu and Cree
 - Hudson's Bay Company no longer holds Red River or the inland Lake Winnipeg province in Manitoba; they go to the Iron Confederacy and the Council of Three Fires. The company keeps its two Hudson Bay coast posts

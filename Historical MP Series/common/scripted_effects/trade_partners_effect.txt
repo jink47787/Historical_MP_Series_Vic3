@@ -5,8 +5,8 @@
 # Value = units of each good traded with the partner x that good's price in this market, like the Exports/Imports charts.
 # Script can only compare per-partner, per-good units (market_exports/market_imports with target and goods), so each
 # amount is measured by doubling a threshold until it is passed, then halving the gap 5 times (within about 1.5%).
-# HMPS: expensive, so it only runs for markets whose charts someone is looking at (trade_partners_panel_update and
-# trade_partners_weekly_update), and monthly for every trading market in games without players (trade_partners_market_update_observer).
+# Runs weekly for player markets (trade_partners_weekly_update, HMPS_utility_je), monthly for every market in observer
+# games (common/on_actions/trade_partners_on_actions.txt) and when a Market panel opens (trade_partners_scripted_gui).
 trade_partners_market_update = {
 	save_temporary_scope_as = base_market
 	owner = {
@@ -141,44 +141,26 @@ trade_partners_measure_amount = {
 	}
 }
 
-# HMPS: Market scope. Called by trade_partners_scripted_gui when the Market panel opens and every 5 seconds while its charts are
-# showing. Marks the market as viewed so trade_partners_weekly_update keeps it current, and updates it now if its numbers are old.
-# These checks have to stay in script, not in the gui: scripted gui effects run on every player's game, so they all decide the same.
-trade_partners_panel_update = {
-	owner = {
-		# Has to outlast the 5 real seconds between checks: 70 days covers game speeds up to 14 days per second
-		set_variable = { name = trade_partners_viewed value = yes days = 70 }
-	}
-	if = {
-		limit = {
-			owner = {
-				NOT = { has_variable = trade_partners_updated }
+# No root scope. Updates each market with a player in it, once
+trade_partners_weekly_update = {
+	every_country = {
+		limit = { is_player = yes }
+		market ?= {
+			if = {
+				limit = {
+					owner = {
+						NOT = { has_variable = trade_partners_updated }
+					}
+				}
+				owner = {
+					set_variable = { name = trade_partners_updated value = yes days = 1 }
+				}
+				trade_partners_market_update = yes
 			}
 		}
-		trade_partners_market_update_and_mark = yes
 	}
 }
 
-# HMPS: No root scope, weekly (HMPS_utility_je). Updates the markets being viewed, along with the Balance of Trade
-trade_partners_weekly_update = {
-	every_market = {
-		limit = {
-			owner = { has_variable = trade_partners_viewed }
-		}
-		trade_partners_market_update_and_mark = yes
-	}
-}
-
-# HMPS: Market scope. The mark lasts 8 days so the panel doesn't repeat an update the weekly one is about to do
-trade_partners_market_update_and_mark = {
-	owner = {
-		set_variable = { name = trade_partners_updated value = yes days = 8 }
-	}
-	trade_partners_market_update = yes
-}
-
-# HMPS: No root scope, monthly and at game start (common/on_actions/trade_partners_on_actions.txt). Observers have no country,
-# so the Market panel can't run its own update for them
 trade_partners_market_update_observer = {
 	if = {
 		limit = {
