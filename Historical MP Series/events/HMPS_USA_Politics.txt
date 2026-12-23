@@ -105,20 +105,9 @@ usa_politics.2 = { #California Genocide of Natives
 	trigger = {
 		exists = c:USA # this checks if a country with the tag "USA" exists
 		this = c:USA # this checks if a country with the tag "USA" is the current scoped country
-	}
-	
-	immediate = {
-		s:STATE_CALIFORNIA = {
-			random_scope_state = {
-				limit = {
-					owner = {
-						OR = {
-							c:USA = THIS
-							is_subject_of = c:USA
-						}
-					}
-				}
-				save_scope_as = cali_scope
+		s:STATE_CALIFORNIA = { #HMPS only fire if the USA itself owns part of California, subjects don't count
+			any_scope_state = {
+				owner = c:USA
 			}
 		}
 	}
@@ -126,39 +115,92 @@ usa_politics.2 = { #California Genocide of Natives
 	option = { # Unrestricted settlement which kills the natives
 		name = usa_politics.2.a
 		default_option = yes
-		scope:cali_scope = {
-			kill_population_percent_in_state = {
-				percent = 0.3
-				culture = cu:hokan
+		custom_tooltip = { #HMPS spell out the deaths, including on native land
+			text = usa_politics.2.a.deaths_tt
+		}
+		custom_tooltip = { #HMPS yearly deaths, see usa_politics.4
+			text = usa_politics.2.a.yearly_tt
+		}
+		hidden_effect = { #HMPS
+			set_variable = {
+				name = hmps_hokan_collapse_years
+				value = 15
 			}
-			add_modifier = { # hokan sol
-				name = unrestricted_californian_colonization
-				years = 20
-				is_decaying = yes
+			trigger_event = {
+				id = usa_politics.4
+				days = 365
+			}
+		}
+		s:STATE_CALIFORNIA = {
+			every_scope_state = { #HMPS the Hokan deaths hit the whole state, whoever owns each part
+				kill_population_percent_in_state = {
+					percent = 0.3
+					culture = cu:hokan
+				}
+			}
+			every_scope_state = { #HMPS settler modifier on the parts of split California owned by the USA
+				limit = {
+					owner = c:USA
+				}
+				add_modifier = { # hokan sol
+					name = unrestricted_californian_colonization
+					years = 20 #HMPS both Embrace modifiers last 20 years, decaying
+					is_decaying = yes
+				}
+			}
+			every_scope_state = { #HMPS native modifier on the parts still held by natives, shown in the option's effect list
+				limit = {
+					owner = {
+						is_country_type = decentralized
+					}
+				}
+				add_modifier = {
+					name = unrestricted_californian_colonization_natives
+					years = 20 #HMPS both Embrace modifiers last 20 years, decaying
+					is_decaying = yes
+				}
 			}
 		}
 	}
 	option = { # Restrict settlement which avoids killing the natives
 		name = usa_politics.2.b
-		add_radicals = {
-			value = 0.01
-			culture = cu:yankee
+		custom_tooltip = { #HMPS homeland line first in the tooltip
+			text = usa_politics.2.b.homeland_tt
 		}
-		scope:cali_scope = {
-			kill_population_percent_in_state = {
-				percent = 0.025
-				culture = cu:hokan
+		hidden_effect = { #HMPS stops manifest_destiny.1 adding the yankee homeland if it is clicked after this event
+			set_global_variable = hmps_california_settlement_held_back
+			trigger_event = { #HMPS homelands return after 20 years
+				id = usa_politics.5
+				days = 7305
 			}
-			add_modifier = { # hokan sol
-				name = restricted_californian_colonization
-				years = 20
-				is_decaying = yes
+		}
+		s:STATE_CALIFORNIA = {
+			remove_homeland = cu:yankee #HMPS Hold back removes the settler homelands instead of adding a settler modifier
+			remove_homeland = cu:dixie #HMPS
+			every_scope_state = { #HMPS permanent, stays on through usa_politics.5
+				add_modifier = {
+					name = hmps_respecting_local_culture
+				}
+			}
+			every_scope_state = { #HMPS settler modifier on the parts of split California owned by the USA
+				limit = {
+					owner = c:USA
+				}
+				add_modifier = {
+					name = restricted_californian_colonization
+					years = 20 #HMPS lasts until the homelands return in usa_politics.5
+					is_decaying = yes
+				}
 			}
 		}
 		add_modifier = {
-			name = USA_paying_removal_costs
+			name = hmps_usa_holding_back_settlement #HMPS own copy, vanilla uses USA_paying_removal_costs for Indian Removal
 			multiplier = money_amount_multiplier_very_small
-			days = short_modifier_time
+			years = 20 #HMPS paid for the full 20 years of held back settlement
+		}
+		add_radicals = { #HMPS last in the tooltip
+			value = 0.01
+			culture = cu:yankee
 		}
 	}
 }
@@ -188,5 +230,172 @@ usa_politics.3 = { #HMPS: start of je_HMPS_guano_islands_act (Guano Islands Act)
 	option = {
 		name = usa_politics.3.a
 		default_option = yes
+	}
+}
+
+#HMPS yearly Hokan deaths after Embrace settlement. Ends after 15 years, or for good once the USA owns none of California
+usa_politics.4 = {
+	type = country_event
+	hidden = yes
+
+	trigger = {
+		this = c:USA
+		has_variable = hmps_hokan_collapse_years
+		s:STATE_CALIFORNIA = {
+			any_scope_state = {
+				owner = c:USA
+			}
+		}
+	}
+
+	immediate = {
+		s:STATE_CALIFORNIA = {
+			every_scope_state = {
+				kill_population_percent_in_state = {
+					percent = 0.08
+					culture = cu:hokan
+				}
+			}
+		}
+		change_variable = {
+			name = hmps_hokan_collapse_years
+			subtract = 1
+		}
+		if = {
+			limit = {
+				var:hmps_hokan_collapse_years > 0
+			}
+			trigger_event = {
+				id = usa_politics.4
+				days = 365
+			}
+		}
+		else = {
+			remove_variable = hmps_hokan_collapse_years
+		}
+	}
+}
+
+#HMPS California becomes a Yankee and Dixie homeland 20 years after Hold back settlement
+usa_politics.5 = {
+	type = country_event
+	placement = root
+
+	icon = "gfx/interface/icons/event_icons/event_map.dds"
+	event_image = {
+		video = "europenorthamerica_native_american"
+	}
+
+	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+
+	duration = 3
+
+	title = { #HMPS the text follows which option the citizenship law allows
+		first_valid = {
+			triggered_desc = {
+				desc = usa_politics.5.t
+				trigger = {
+					OR = {
+						has_law_or_variant = law_type:law_cultural_exclusion
+						has_law_or_variant = law_type:law_multicultural
+					}
+				}
+			}
+			triggered_desc = {
+				desc = usa_politics.5.t_build
+			}
+		}
+	}
+	desc = {
+		first_valid = {
+			triggered_desc = {
+				desc = usa_politics.5.d
+				trigger = {
+					OR = {
+						has_law_or_variant = law_type:law_cultural_exclusion
+						has_law_or_variant = law_type:law_multicultural
+					}
+				}
+			}
+			triggered_desc = {
+				desc = usa_politics.5.d_build
+			}
+		}
+	}
+	flavor = {
+		first_valid = {
+			triggered_desc = {
+				desc = usa_politics.5.f
+				trigger = {
+					OR = {
+						has_law_or_variant = law_type:law_cultural_exclusion
+						has_law_or_variant = law_type:law_multicultural
+					}
+				}
+			}
+			triggered_desc = {
+				desc = usa_politics.5.f_build
+			}
+		}
+	}
+
+	trigger = {
+		this = c:USA
+		has_global_variable = hmps_california_settlement_held_back
+	}
+
+	option = { #HMPS inclusive path, needs Cultural Exclusion or Multiculturalism
+		name = usa_politics.5.a
+		trigger = {
+			OR = {
+				has_law_or_variant = law_type:law_cultural_exclusion
+				has_law_or_variant = law_type:law_multicultural
+			}
+		}
+		s:STATE_CALIFORNIA = {
+			add_homeland = cu:yankee
+			add_homeland = cu:dixie #HMPS Respecting Local Culture is already on California from Hold back
+		}
+		custom_tooltip = { #HMPS says the Hold back assimilation modifier stays
+			text = usa_politics.5.a.keep_tt
+		}
+		if = { #HMPS Hokan becomes a secondary culture (+20 acceptance), once
+			limit = {
+				NOT = { has_modifier = secondary_culture_hokan }
+			}
+			add_modifier = {
+				name = secondary_culture_hokan
+			}
+		}
+		hidden_effect = {
+			remove_global_variable = hmps_california_settlement_held_back
+		}
+	}
+
+	option = { #HMPS any other citizenship law: homelands only
+		name = usa_politics.5.b
+		default_option = yes #HMPS every event needs a default option
+		trigger = {
+			NOR = {
+				has_law_or_variant = law_type:law_cultural_exclusion
+				has_law_or_variant = law_type:law_multicultural
+			}
+		}
+		s:STATE_CALIFORNIA = {
+			add_homeland = cu:yankee
+			add_homeland = cu:dixie
+			every_scope_state = { #HMPS swap Respecting Local Culture (-50%) for the weaker modifier (-25%)
+				limit = {
+					has_modifier = hmps_respecting_local_culture
+				}
+				remove_modifier = hmps_respecting_local_culture
+				add_modifier = { # permanent
+					name = hmps_acknowledging_local_culture
+				}
+			}
+		}
+		hidden_effect = {
+			remove_global_variable = hmps_california_settlement_held_back
+		}
 	}
 }

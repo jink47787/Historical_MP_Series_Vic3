@@ -140,25 +140,8 @@ hmps_charge_wargoal_cost_effect = {
 # Scope: Ottoman Empire. Starts the play on $STATE$.
 hmps_tur_create_oriental_play_effect = {
 	create_diplomatic_play = {
-		type = dp_hmps_return_state
+		type = dp_return_state #HMPS: vanilla play, the game charges the first goal itself
 		target_state = s:$STATE$.region_state:EGY
-	}
-}
-
-# Scope: diplomatic play (Ottomans vs Egypt). Charges the normal cost of the return state goal on $STATE$ that the play was created with (adding it again here doubled it).
-hmps_tur_oriental_goal_step_effect = {
-	if = {
-		limit = {
-			exists = s:$STATE$.region_state:EGY
-			s:$STATE$.region_state:EGY ?= {
-				is_target_of_wargoal = c:TUR
-			}
-		}
-		hmps_charge_wargoal_cost_effect = {
-			STATE = s:$STATE$.region_state:EGY
-			TARGET = c:EGY
-			CLAIM_SCOPE = infamy_assumes_claim
-		}
 	}
 }
 
@@ -180,11 +163,6 @@ hmps_ottoman_oriental_crisis_effect = {
 			target = c:EGY
 		}
 		save_scope_as = egyptian_crisis_scope
-		hmps_tur_oriental_goal_step_effect = { STATE = STATE_ADANA }
-		if = {
-			limit = { NOT = { hmps_tur_claims_egy_state = { STATE = STATE_ADANA } } }
-			hmps_tur_oriental_goal_step_effect = { STATE = STATE_ALEPPO }
-		}
 		c:EGY ?= { #HMPS: Egypt gets its own primary Revoke Claim goals as the defender, free, as Russia's goals are added against Circassia
 			every_scope_state = {
 				limit = {
@@ -192,6 +170,7 @@ hmps_ottoman_oriental_crisis_effect = {
 					hmps_is_syrian_state = yes
 					NOT = { is_target_of_wargoal = c:EGY }
 					NOT = { is_target_of_wargoal = c:TUR }
+					NOT = { AND = { state_region = s:STATE_ADANA hmps_tur_claims_egy_state = { STATE = STATE_ADANA } } } #HMPS: Adana is the Ottoman target
 					NOT = { AND = { state_region = s:STATE_ALEPPO NOT = { hmps_tur_claims_egy_state = { STATE = STATE_ADANA } } } } #HMPS: Aleppo is the Ottoman target when Adana is no longer Egyptian
 				}
 				save_temporary_scope_as = hmps_defender_revoke_state
@@ -290,7 +269,7 @@ hmps_egypt_consolidate_syria_effect = {
 # Russia: escalate the Caucasian War against Circassia
 ##########################################################
 
-# Scope: Russia. Starts the play on $STATE$ with $TYPE$ (dp_hmps_return_state if Russia claims it, otherwise dp_hmps_conquer_state).
+# Scope: Russia. Starts the play on $STATE$ with $TYPE$ (vanilla dp_return_state if Russia claims it, otherwise dp_conquer_state). #HMPS: the game charges this first goal itself
 hmps_rus_create_circassia_play_effect = {
 	create_diplomatic_play = {
 		type = $TYPE$
@@ -298,44 +277,10 @@ hmps_rus_create_circassia_play_effect = {
 	}
 }
 
-# Scope: diplomatic play (Russia vs Circassia). Adds a primary goal for $STATE$ (return state if claimed, otherwise conquer state) if not yet targeted, then charges its normal cost.
-hmps_rus_circassia_goal_step_effect = {
+# Scope: diplomatic play (Russia vs Circassia). Charges the normal cost of Russia's goal on $STATE$. #HMPS: does not add the goal, the play is created with the first one
+hmps_rus_circassia_charge_step_effect = {
 	if = {
-		limit = {
-			exists = s:$STATE$.region_state:CIR
-			s:$STATE$.region_state:CIR ?= {
-				NOT = { is_target_of_wargoal = c:RUS }
-			}
-		}
-		if = {
-			limit = {
-				s:$STATE$.region_state:CIR ?= { has_claim_by = c:RUS }
-			}
-			add_war_goal = {
-				holder = c:RUS
-				type = return_state
-				target_state = s:$STATE$.region_state:CIR
-				target_country = c:CIR
-				primary_demand = yes
-			}
-		}
-		else = {
-			add_war_goal = {
-				holder = c:RUS
-				type = conquer_state
-				target_state = s:$STATE$.region_state:CIR
-				target_country = c:CIR
-				primary_demand = yes
-			}
-		}
-	}
-	if = {
-		limit = {
-			exists = s:$STATE$.region_state:CIR
-			s:$STATE$.region_state:CIR ?= {
-				is_target_of_wargoal = c:RUS
-			}
-		}
+		limit = { exists = s:$STATE$.region_state:CIR }
 		if = {
 			limit = {
 				s:$STATE$.region_state:CIR ?= { has_claim_by = c:RUS }
@@ -366,36 +311,39 @@ hmps_russia_escalate_circassia_effect = {
 			exists = s:STATE_KUBAN.region_state:CIR
 			s:STATE_KUBAN.region_state:CIR ?= { has_claim_by = c:RUS }
 		}
-		hmps_rus_create_circassia_play_effect = { STATE = STATE_KUBAN TYPE = dp_hmps_return_state }
+		hmps_rus_create_circassia_play_effect = { STATE = STATE_KUBAN TYPE = dp_return_state }
 	}
 	else_if = {
 		limit = {
 			exists = s:STATE_KUBAN.region_state:CIR
 		}
-		hmps_rus_create_circassia_play_effect = { STATE = STATE_KUBAN TYPE = dp_hmps_conquer_state }
+		hmps_rus_create_circassia_play_effect = { STATE = STATE_KUBAN TYPE = dp_conquer_state }
 	}
 	else_if = {
 		limit = {
 			exists = s:STATE_NORTH_CAUCASUS.region_state:CIR
 			s:STATE_NORTH_CAUCASUS.region_state:CIR ?= { has_claim_by = c:RUS }
 		}
-		hmps_rus_create_circassia_play_effect = { STATE = STATE_NORTH_CAUCASUS TYPE = dp_hmps_return_state }
+		hmps_rus_create_circassia_play_effect = { STATE = STATE_NORTH_CAUCASUS TYPE = dp_return_state }
 	}
 	else = {
-		hmps_rus_create_circassia_play_effect = { STATE = STATE_NORTH_CAUCASUS TYPE = dp_hmps_conquer_state }
+		hmps_rus_create_circassia_play_effect = { STATE = STATE_NORTH_CAUCASUS TYPE = dp_conquer_state }
 	}
 	random_diplomatic_play = {
 		limit = {
 			initiator = c:RUS
 			target = c:CIR
 		}
-		hmps_rus_circassia_goal_step_effect = { STATE = STATE_KUBAN }
-		hmps_rus_circassia_goal_step_effect = { STATE = STATE_NORTH_CAUCASUS }
+		if = { #HMPS: play created on Kuban, so the North Caucasus goal is still to be added
+			limit = { exists = s:STATE_KUBAN.region_state:CIR }
+			hmps_rus_defender_goal_step_effect = { STATE = STATE_NORTH_CAUCASUS }
+			hmps_rus_circassia_charge_step_effect = { STATE = STATE_NORTH_CAUCASUS }
+		}
 	}
 	hmps_fire_circassian_crisis_event_effect = yes
 }
 
-# Scope: diplomatic play (Circassia vs Russia). Adds Russia's own primary goal for $STATE$ as the defender (return state if claimed, otherwise conquer state). Free: the defender pays nothing.
+# Scope: diplomatic play between Russia and Circassia. Adds Russia's primary goal for $STATE$ (return state if claimed, otherwise conquer state). Charges nothing by itself. #HMPS: used by both buttons
 hmps_rus_defender_goal_step_effect = {
 	if = {
 		limit = {
@@ -432,13 +380,13 @@ hmps_rus_defender_goal_step_effect = {
 # Circassia: Strike at the Russians
 ##########################################################
 
-# Scope: Circassia. Revoke Claim goals cost their normal maneuvers (no infamy): return state Kuban, and revoke Russia's claim on the Circassian part of the North Caucasus. Russia gets its escalation goals as the defender, and the uprising event fires.
+# Scope: Circassia. Return state Kuban at its normal cost (vanilla play), and revoke Russia's claim on the Circassian part of the North Caucasus. Russia gets its escalation goals as the defender, and the uprising event fires.
 hmps_circassia_strike_russians_effect = {
 	hmps_circassian_crisis_involvement_effect = yes
 	set_global_variable = hmps_caucasian_crisis_pressed #HMPS: blocks both countries' buttons
 	end_truce = c:RUS
 	create_diplomatic_play = {
-		type = dp_hmps_return_state
+		type = dp_return_state #HMPS: vanilla play, normal cost
 		target_state = s:STATE_KUBAN.region_state:RUS
 	}
 	random_diplomatic_play = {
