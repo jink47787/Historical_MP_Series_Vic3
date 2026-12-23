@@ -209,9 +209,9 @@ pedro.3 = {
 		add_journal_entry = { type = je_pedro_brazil }
 		set_variable = {
 			name = pedropoints
-			value = 6 #HMPS: was 5 plus add_pedropoint_effect (1), same start but the text now gives the real starting progress
+			value = 5
 		}
-		custom_tooltip = hmps_pedro_starting_points_tt
+		add_pedropoint_effect = yes
 	}
 }
 
@@ -263,22 +263,28 @@ pedro.4 = {
 	}
 }
 
-# Landowners and AF are both not powerful #HMPS: was either of them being marginalized
+# Landowners or AF are Marginalized
 pedro.5 = {
 	type = country_event
 	placement = ROOT
 
 	title = pedro.5.t
-	desc = hmps_pedro.5.d #HMPS
-	flavor = { #HMPS: either text can show, was picked by which group got marginalized
-		random_valid = {
+	desc = pedro.5.d
+	flavor = {
+		first_valid = {
 			triggered_desc = {
 				desc = pedro.5.f
-				trigger = { always = yes }
+				trigger = {
+					scope:marginal_ig_scope = {
+						is_interest_group_type = ig_armed_forces
+					}
+				}
 			}
 			triggered_desc = {
 				desc = pedro.5.f2
-				trigger = { always = yes }
+				trigger = {
+					always = yes
+				}
 			}
 		}
 	}
@@ -300,14 +306,42 @@ pedro.5 = {
 	trigger = {
 		# triggered by journal entry - je_pedro_brazil [on_monthly_pulse]
 		# triggered by je_pedro_brazil
-		#HMPS: was either one being marginal
-		ig:ig_landowners ?= { is_powerful = no }
-		ig:ig_armed_forces ?= { is_powerful = no }
+		OR = {
+			AND = {
+				NOT = { has_variable = pedro_lo_marginal_var }
+				ig:ig_landowners ?= {
+					ig_counts_as_marginal = yes
+				}
+			}
+			AND = {
+				NOT = { has_variable = pedro_af_marginal_var }
+				ig:ig_armed_forces ?= {
+					ig_counts_as_marginal = yes
+				}
+			}
+
+		}
 	}
 
 	immediate = {
-		ig:ig_landowners ?= { save_scope_as = landowners_scope }
-		ig:ig_armed_forces ?= { save_scope_as = armed_forces_scope }
+		if = {
+			limit = {
+				NOT = { has_variable = pedro_lo_marginal_var }
+				ig:ig_landowners ?= {
+					ig_counts_as_marginal = yes
+				}
+			}
+			set_variable = pedro_lo_marginal_var
+			ig:ig_landowners ?= {
+				save_scope_as = marginal_ig_scope
+			}
+		}
+		else = {
+			set_variable = pedro_af_marginal_var
+			ig:ig_armed_forces ?= {
+				save_scope_as = marginal_ig_scope
+			}
+		}
 		ruler = {
 			save_scope_as = pedro_scope
 			set_temporary_event_immortality = { DURATION = 3 }
@@ -437,34 +471,8 @@ pedro.7 = {
 	placement = ROOT
 
 	title = pedro.7.t
-	desc = { #HMPS: own text if won early with a full progress bar, while Pedro still reigns
-		first_valid = {
-			triggered_desc = {
-				desc = hmps_pedro.7.d
-				trigger = {
-					ruler ?= { has_variable = is_pedro }
-				}
-			}
-			triggered_desc = {
-				desc = pedro.7.d
-				trigger = { always = yes }
-			}
-		}
-	}
-	flavor = { #HMPS: own text if won early with a full progress bar, while Pedro still reigns
-		first_valid = {
-			triggered_desc = {
-				desc = hmps_pedro.7.f
-				trigger = {
-					ruler ?= { has_variable = is_pedro }
-				}
-			}
-			triggered_desc = {
-				desc = pedro.7.f
-				trigger = { always = yes }
-			}
-		}
-	}
+	desc = pedro.7.d
+	flavor = pedro.7.f
 
 	gui_window = event_window_1char_tabloid
 
@@ -498,16 +506,7 @@ pedro.7 = {
 	}
 
 	option = {
-		name = { #HMPS
-			trigger = { ruler ?= { has_variable = is_pedro } }
-			text = hmps_pedro.7.a
-		}
-		name = {
-			trigger = {
-				NOT = { ruler ?= { has_variable = is_pedro } }
-			}
-			text = pedro.7.a
-		}
+		name = pedro.7.a
 		default_option = yes
 		custom_tooltip = pedro_je_royalists_more_common_tt
 		# HMPS: Originally this makes it easy to get multiculturalism. Now it automatically sets you to cultural exclusion and converts all african pops to afro-brazilian
@@ -556,32 +555,7 @@ pedro.7 = {
 				}
 				has_interest_marker_in_region = sr:region_brazil
 			}
-			if = { #HMPS
-				limit = {
-					ROOT.ruler ?= { has_variable = is_pedro }
-				}
-				post_notification = hmps_brz_pedro_secured
-			}
-			else = {
-				post_notification = brz_isabel_accession
-			}
-		}
-		hidden_effect = { #HMPS: an early win ends Isabel's journal entry, so clear the popularity loss that only it would remove
-			if = {
-				limit = {
-					ruler ?= {
-						has_variable = is_pedro
-						has_modifier = isabel_heir_popularity
-					}
-				}
-				ruler ?= { remove_modifier = isabel_heir_popularity }
-				if = {
-					limit = {
-						heir ?= { has_modifier = isabel_heir_popularity }
-					}
-					heir ?= { remove_modifier = isabel_heir_popularity }
-				}
-			}
+			post_notification = brz_isabel_accession
 		}
 		add_loyalists = {
 			value = large_radicals
@@ -1130,7 +1104,7 @@ pedro.13 = {
 		scope:pedro_scope = {
 			remove_modifier = isabel_heir_popularity
 		}
-		add_pedropoint_effect = yes #HMPS: was add_pedropoint_effect_3, all gains now give 2
+		add_pedropoint_effect_3 = yes
 	}
 }
 

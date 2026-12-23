@@ -100,14 +100,6 @@ on_game_started_after_lobby = {
 				days = long_modifier_time
 			}
 		}
-		every_country = { #HMPS: every country that starts with slavery gets a pro-slavery movement
-			limit = { #HMPS
-				NOT = { is_country_type = decentralized } #HMPS: unrecognized countries included
-				NOT = { has_law_or_variant = law_type:law_slavery_banned } #HMPS
-				NOT = { any_political_movement = { is_political_movement_type = movement_pro_slavery } } #HMPS
-			} #HMPS
-			create_political_movement = { type = movement_pro_slavery } #HMPS
-		} #HMPS
 	}
 }
 
@@ -128,7 +120,23 @@ on_monthly_pulse = {
 			set_global_variable = germany_formed
 		}
 
-		#HMPS removed the USA capital in Washington DC bonus and penalty
+		#HMPS USA gets a positive modifier while their capital is in Washington DC, with no penalty for moving it
+		c:USA ?= {
+			if = {
+				limit = {
+					capital.state_region = s:STATE_DISTRICT_OF_COLUMBIA
+					NOT = { has_modifier = usa_capital_intact }
+				}
+				add_modifier = usa_capital_intact
+			}
+			else_if = {
+				limit = {
+					NOT = { capital.state_region = s:STATE_DISTRICT_OF_COLUMBIA }
+					has_modifier = usa_capital_intact
+				}
+				remove_modifier = usa_capital_intact
+			}
+		}
 
 		### Scripted country lists
 
@@ -879,7 +887,10 @@ on_battle_won = {
 	}
 	on_actions = {
 		carlist_war_battle_score
-		hmps_on_battle_won_brazil_hero #HMPS: see below
+	}
+	random_events = {
+		chance_to_happen = 20
+		20 = culture_brazil.1
 	}
 	random_events = {
 		chance_to_happen = 1
@@ -901,14 +912,6 @@ on_battle_won = {
 			}
 			set_variable = tp_fav_war_personal_victory
 		}
-	}
-}
-
-#HMPS: Brazil's national hero roll, moved out of on_battle_won, which has two random_events blocks, so this one did not fire
-hmps_on_battle_won_brazil_hero = {
-	random_events = {
-		chance_to_happen = 20
-		20 = culture_brazil.1
 	}
 }
 
